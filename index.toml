@@ -3,7 +3,7 @@ format = 1
 
 [packs.Aurora]
 name = "Aurora"
-version = "0.1"
+version = "0.1.1"
 author = "Flay Krunegan"
 license = "GPL-3.0-or-later AND CC-BY-4.0 AND CC0-1.0"
 description = "Bright and natural: a deep blue sky with white volumetric clouds, sunbeams through the leaves, soft shadows, glowing foliage, sparkling mirror water and warm lanterns at night. Potato to Ultra profiles."
@@ -19,14 +19,14 @@ files = [
     "654876c04d427077ea633e567f085a3fa5f67445941e4b8a77b03afbf809a573 4257 include/shadows.glsl",
     "f9011814422568896fb0b947d92b45104058be8865b9c0ef7c04ccd8511334d6 6368 include/water.glsl",
     "ee8221f98d92a6091eb8487f66e6205101a4824b4c18acdaaf4a37f45f6a4ae7 35167 LICENSE.txt",
-    "b9a8c2cbef21ef838b80e343f75d44282d826ab36b187dc2c924cd7ef2022b21 12509 pack.toml",
+    "bcd15178e1f0b536f48cfc70d9457a03cf73f99ab4e853329ce5e945310629f8 12511 pack.toml",
     "7186f0f262dd7cac75094717c29d536bb4bdfd599c315a923973675f7b414b86 625 passes/00_noise.frag",
     "d0ebb01ee5243d2740438640f039977c90085e1b6c12fda3c911024f9bab7b05 1629 passes/02_state.frag",
     "0169e229ca9c89c674920efabcf4a2331497d6204e04db28c116a52fd8ac4742 847 passes/08_skymap.frag",
     "b7f976d78023be5e03f2c04f021742415af5d3406eff4b91be8b7098e1c608c7 1246 passes/10_clouds.frag",
     "5d0e210fd2cfec4b54a02960f1984ed803bd97b3cb2ca51ac84cb828ac7392f2 3701 passes/16_ao.frag",
     "e15d73c4d2fdfa19e2a1230dce44d7856d59881620e3195e35929663ec1f3b2f 2509 passes/18_fog.frag",
-    "173e1d940000a09e1f5890df865c994d17b9288cab6e74bb279a1f3079e1e9e0 3005 passes/20_light.frag",
+    "d0c19e5ae783f1a4b2216606a67d97145358c16d71c7dfd1d43646f1c7513604 3044 passes/20_light.frag",
     "7c2e780350e1ea4844245170c3312880103f0807710018d4e63c00c00ce1bc01 3367 passes/30_water.frag",
     "0c6a09f6122c7003ade1f176b972c70e19f8fec8ffe0b4c3873302ef33820168 2224 passes/40_fog_apply.frag",
     "ab1dd83813335bbd205e00e566b57d9cdbee23e8761a28e14ba38957f3649d5a 1917 passes/45_motion_blur.frag",
@@ -47,9 +47,61 @@ thumbnails = [
     "d690476e14b7cd22ac9db13a7ae024c0d6bebcab260b2345bc07b4a4aee06dc6 195282 screenshot_20261108_122854.png",
 ]
 
+[packs.Verdigris]
+name = "Verdigris"
+version = "0.2"
+author = "Flay Krunegan"
+license = "GPL-3.0-or-later AND CC-BY-4.0 AND CC0-1.0"
+description = "An endless night under a glowing green sky: volumetric clouds lit by a distant city, warm street lamps with halos and wide bloom, wet streets and mirror puddles, volumetric fog with moon shafts, soft moon shadows, rain, thunder and sounds, deep teal water. The time of day never changes the look."
+files = [
+    "6d6b15fac51240a76e3ac9e4cae74ba120663b708a969e19b4cf588a248b61d0 7537 include/atmosphere.glsl",
+    "54a8b0f0fef8d4e7ec4dad25b6df2e204d063dd85b076f7a8a20cefe8d19e816 7877 include/clouds.glsl",
+    "ef01f23a8181bba8d4ab4bc9389b3055aefd7c2bacbe6a80c62df6d504adfcff 8221 include/common.glsl",
+    "cc840ab81ce2cee0821dd6982941c21aabb7d22a5c64e7d681315a8e848e726a 10057 include/fog.glsl",
+    "dd100ab4beefedbdcd183146b668226c2bc1db3756a091a29b6f8c60c1e43348 2468 include/grade.glsl",
+    "47d35d94523cb282219460cb304110c03b6b47eea902ae935021111fb93e5489 7991 include/light.glsl",
+    "debcb8803a12b157f24002b291b77a5222cf8702680100fdffa09c7c8c819015 4673 include/shadows.glsl",
+    "11181eab14668307c54e2aadf0539848ad08a66add3da6856ab981e7cb6db269 8843 include/water.glsl",
+    "ff0cfd87eee7e457f5338c238707869c8e79e29e3d64a01842a036dfa5f13233 3920 include/weather.glsl",
+    "f175477af622a6a364032e321b98a191c0fb78a28e28f61d8ba02888da36ddc1 35053 LICENSE.txt",
+    "7718505cd6e50fe128b7d19894fc0670451f71b16c8bf350e6bb5f852d5f0671 15772 pack.toml",
+    "c9fe8960dd7bbc9460ea0275685fbc426cd69232a6603e6a94810e1413567acb 648 passes/00_noise.frag",
+    "be34ec48aaa6599e58dbc3efbd988e84ea8e6dd0473957d218bd117cbdb8d406 5365 passes/02_state.frag",
+    "c7ad8b2ef93a093c4c6e2f9f9a6d2592aa216b71574fb8c80488570fba22ed5a 779 passes/08_skymap.frag",
+    "12383d44d0381920477ae71e39ae39cc200b6d4e4b009a91a58b585c0ed6ea28 1221 passes/10_clouds.frag",
+    "bbcbf11c639c3a3bec23c2efed9f1e22091f66096f4ff66886a2e64e6c68d4d3 1439 passes/14_glow.frag",
+    "3d30a68ce8bb6f3be4fbc3494f164526ee9942687c274a18982a83dfb012634c 3908 passes/16_ao.frag",
+    "5f343f8c87bb8d72071caa5b870153ccf7f6e6242b518a24137ea584887305aa 1723 passes/18_fog.frag",
+    "2274c78f947282e49eeb188997437b7e104df7df5cbc466e1962580623d531ee 3188 passes/20_light.frag",
+    "2461ee4b995c24731134f602bb78eed36ec0c63abc23c7d8b3d7609ac5a09cbe 4312 passes/30_water.frag",
+    "c1195857018e110618a0329628336e9b7c022efb646d424895c73d93f8affebd 1777 passes/40_fog_apply.frag",
+    "b33a2989407fdd2818202dbe80ffdfcc9982cdeaa75439eb261bca9dbeb5705e 4584 passes/45_rain.frag",
+    "3647a81d60ef8090d37ac382b9038b382166331920479e7950a2c8c16beb46bb 1876 passes/48_motion_blur.frag",
+    "95036c6695626cc53a972efdd329aedc2bfce82e32d961451318dda358f8d660 409 passes/50_bloom_down.frag",
+    "a33c8e92d080e9146b15d27f8b699480c7148f272e869513001f415ea788fe2e 1241 passes/55_exposure.frag",
+    "02ab81b7d60380d01f279fe68b7a2037c1c4ecccd39f14101197a1478995dab9 352 passes/60_bloom_up.frag",
+    "b3fd5801c74a75ed1827a23cb3f1ae11aa57217398e79c0d06f9d31d515bb50a 1287 passes/90_final.frag",
+    "6efe1c2fcfee04b6e52bba4debb57fa4b02c3be15964ac179c77fea3f56107da 1833 README.txt",
+    "b359fa89631a100baeddef5cdf6afc0b21780fd632ed9aaeadeb0d69edad1572 1033814 screenshots/1.png",
+    "9cd03d6314daa8350dacd2c8899b01b729f75b464fee004e4e7ecaa670f26d4b 1050059 screenshots/2.png",
+    "33a62c4d3f515706f441021f67e34f24a9785998d86dc8ea27d659567e0c7359 1172019 screenshots/3.png",
+    "46a50cae8a84f672f7aabdbed9424215adfbc635cfd24c27f313182bd8500b58 1036500 screenshots/4.png",
+    "2d4615e17d9f8b66d6c3c01acc41c90575bfe22a106eb63aa55f92074c72fa1a 886 sounds/LICENSE.txt",
+    "ff7a5a7735650c2e337ae45afd49ff0e68bf4ad597bd23c0a59fabcaec3631f6 701254 sounds/rain.ogg",
+    "f138c31056cb3fe420ab24625054b39f79ed237d1fe907dea51db0c71b13ac00 144684 sounds/thunder_far.ogg",
+    "8d42ecd0eddf004ee0b4cd0bb8ca21c77edca382f5f63fe532853e6422c19589 78438 sounds/thunder_near.ogg",
+    "ac53b1bde6f97d39f36cddb87872787b48146b20f34f3592eae677801405c3f5 473506 sounds/wind_storm.ogg",
+]
+thumbnails = [
+    "f2b3db3e71a4400061594b4dfa3567fee82579bda14cfa20a08a67a50d1dce57 108614 1.png",
+    "d37350f7038f30ab84cdf4c321094fb7967d567f74b4e2fcdcceb07fdf4c090b 111695 2.png",
+    "a4b31f966cbbdf6bf13c62d78adf863927083b0e40e116ece121790c72b74afc 132254 3.png",
+    "54f4f4bfd1700b0a689b3a5617987a9171cd9a04fa224f6fcc379b2094a017f6 109842 4.png",
+]
+
 [packs.Vesper]
 name = "Vesper"
-version = "1.0"
+version = "1.0.1"
 author = "Flay Krunegan"
 license = "GPL-3.0-or-later AND CC-BY-4.0 AND CC0-1.0"
 description = "Cinematic and moody: volumetric fog with light shafts, dark storm clouds, a sepia film grade, soft shadows, dynamic weather with rain and thunder, mirror water and deep blue nights."
@@ -64,7 +116,7 @@ files = [
     "b8e880c60c8b46645bfd97eef012ac79d4f0b4929f31909d68b024359bc4a9e8 4666 include/water.glsl",
     "657c2b8250f2a7d2c534f71635df85e6879a6c493a709cebcb72183e66cb9a36 4157 include/weather.glsl",
     "cb9eeef88e98c085a3101c4abe3ec3bacda54f59aaea610fadd59e05560899ea 35333 LICENSE.txt",
-    "a08913b1ab27f92541335d1d2d625f4bf2aa9be296ee34aee85ca49ba5b86633 14101 pack.toml",
+    "8c523efed7a16a467413b5248341d167632c726aeec771112c47a2159201d531 14103 pack.toml",
     "94cb3b8ec3a938827933f584e1fd6a208b33fe029c11bb7e3fd23ac9c9f7d2a9 625 passes/00_noise.frag",
     "be34ec48aaa6599e58dbc3efbd988e84ea8e6dd0473957d218bd117cbdb8d406 5365 passes/02_state.frag",
     "f9b5334bccd313c96f20dffab915003cd6e9a054388bd9745533742dd0cb639e 724 passes/08_skymap.frag",
@@ -72,7 +124,7 @@ files = [
     "207e5dbbf95cb9996f14af4ab7891286b4a6c2a2b40e07d94fc184fee983bb7d 1388 passes/14_glow.frag",
     "3d30a68ce8bb6f3be4fbc3494f164526ee9942687c274a18982a83dfb012634c 3908 passes/16_ao.frag",
     "090e35f9c9f69822be51c896679aed3cb692393e93af3e9ce95b9c9bd0650446 1702 passes/18_fog.frag",
-    "e28419f86dd8414c958d5188368e862d04b4e9471058a30be67e459f4a93e083 2799 passes/20_light.frag",
+    "bc5cb3a7954fa1c1f9df638241c95d144844da32476002f8f0d088274b8416b9 2837 passes/20_light.frag",
     "64815ec500d9f79ab50e70c7e8f41b136cfcd62bd9e5853eb90e5cfc6f8c2728 4307 passes/30_water.frag",
     "f410c99c1ff9113e0be9c7ead81d08921f93c1e784a4975163a9655ea2eec8a5 1779 passes/40_fog_apply.frag",
     "60123e0f58dabfd8c8c4c777b8c1c9de7fe1b779b8a0f8601bcde849fa56ecee 4543 passes/45_rain.frag",

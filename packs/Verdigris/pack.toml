@@ -1,0 +1,726 @@
+# SPDX-FileCopyrightText: 2026 Flay Krunegan
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Verdigris: an endless green night. Whatever the time in the game, the
+# world is shown at night under a glowing green overcast, lit by warm
+# street lamps, with wet streets and mirror puddles.
+
+name = "Verdigris"
+description = "An endless night under a glowing green sky: volumetric clouds lit by a distant city, warm street lamps with halos and wide bloom, wet streets and mirror puddles, volumetric fog with moon shafts, soft moon shadows, rain, thunder and sounds, deep teal water. The time of day never changes the look."
+author = "Flay Krunegan"
+version = "0.2"
+api = 1
+license = "GPL-3.0-or-later AND CC-BY-4.0 AND CC0-1.0"
+
+# Prisma's shadows (the moon's), G-buffer (light banks, normals) and
+# overhead map (no rain or wet ground indoors); Luanti's clouds, shadows,
+# post-processing and underwater tint are hidden.
+gbuffer = true
+hide = ["clouds", "shadows", "bloom", "volumetric_light", "exposure", "tonemapping", "underwater"]
+
+# Sounds are driven by passes/02_state.frag.
+sound_buffer = "state"
+
+# Luanti settings while playing through Prisma (the player's minetest.conf
+# is untouched). 16-bit post-processing: the pack divides Luanti's light
+# out of the scene (include/atmosphere.glsl), which needs the precision.
+[luanti]
+enable_post_processing = true
+post_processing_texture_bits = 16
+enable_dynamic_shadows = false
+enable_bloom = false
+enable_volumetric_lighting = false
+enable_auto_exposure = false
+tone_mapping = false
+enable_water_reflections = false
+enable_fog = true
+fog_start = 0.7
+enable_waving_water = false
+
+[shadows]
+resolution = "shadow_resolution"
+distance = "shadow_distance"
+
+[overhead]
+resolution = 1024
+distance = 64
+
+# ---- Buffers (see passes/) -------------------------------------------------
+
+[buffers.state]             # 0 weather, 1 exposure / under water, 2..5 sounds (row 1: muffle)
+size = [6, 2]
+format = "rgba32f"
+filter = "nearest"
+
+[buffers.noiseTex]          # tileable value noise (00_noise.frag)
+size = [257, 257]
+format = "rgba16f"
+filter = "linear"
+
+[buffers.skymap]            # sky + clouds of the whole upper hemisphere (reflections)
+size = [192, 192]
+format = "rgba16f"
+filter = "linear"
+
+[buffers.clouds]            # volumetric clouds: rgb = their light, a = their cover (10_clouds.frag)
+scale = 0.5
+format = "rgba16f"
+
+[buffers.glow]              # the lamps of the scene, blurred by its mipmaps (14_glow.frag)
+scale = 0.25
+format = "rgba16f"
+mipmaps = true
+
+[buffers.ao]                # ambient occlusion (r) and distance (g)
+scale = 0.5
+format = "rgba16f"
+filter = "nearest"
+
+[buffers.fog]               # volumetric fog: rgb = light it adds, a = distance + transmittance
+scale = 0.5
+format = "rgba32f"
+filter = "nearest"
+
+[buffers.bloom1]
+scale = 0.5
+format = "rgba16f"
+
+[buffers.bloom2]
+scale = 0.25
+format = "rgba16f"
+
+[buffers.bloom3]
+scale = 0.125
+format = "rgba16f"
+
+[buffers.bloom4]
+scale = 0.0625
+format = "rgba16f"
+
+# ---- Sounds (columns of the state buffer) -----------------------------------
+
+[sounds.rain]
+file = "sounds/rain.ogg"
+loop = true
+control = 2
+
+[sounds.wind]
+file = "sounds/wind_storm.ogg"
+loop = true
+control = 3
+
+[sounds.thunder_near]
+file = "sounds/thunder_near.ogg"
+control = 4
+voices = 3
+
+[sounds.thunder_far]
+file = "sounds/thunder_far.ogg"
+control = 5
+voices = 3
+
+# ---- Quality -------------------------------------------------------------------
+
+[options.fog_quality]
+label = "Volumetric fog"
+type = "choice"
+values = ["off", "low", "medium", "high", "ultra"]
+default = "high"
+group = "Quality"
+description = "Steps of the fog with the moon shafts and the lamp halos, the heaviest effect. Off: a flat fog without shafts (much faster). If it runs slowly, lower this first, then the clouds, the shadows, the reflections and the occlusion."
+
+[options.cloud_quality]
+label = "Clouds"
+type = "choice"
+values = ["low", "medium", "high", "ultra"]
+default = "high"
+group = "Quality"
+description = "Steps of the volumetric clouds."
+
+[options.shadow_quality]
+label = "Shadow filtering"
+type = "choice"
+values = ["low", "medium", "high", "ultra"]
+default = "high"
+group = "Quality"
+description = "Samples of the soft moon shadows. Low: fixed soft edges; medium and up: edges that sharpen near what casts them (PCSS)."
+
+[options.shadow_resolution]
+label = "Shadow resolution"
+type = "choice"
+values = ["1024", "2048", "4096"]
+default = "2048"
+group = "Quality"
+
+[options.ao_quality]
+label = "Ambient occlusion"
+type = "choice"
+values = ["off", "low", "medium", "high"]
+default = "high"
+group = "Quality"
+
+[options.reflection_quality]
+label = "Reflections"
+type = "choice"
+values = ["sky only", "low", "medium", "high"]
+default = "high"
+group = "Quality"
+description = "Screen-space reflections on the water, the wet streets and the puddles. Sky only: they reflect just the sky and the clouds."
+
+[options.contact_shadows]
+label = "Contact shadows"
+type = "bool"
+default = true
+group = "Quality"
+description = "Fine shadows traced on screen, where the shadow map is too coarse: small gaps, plants, the base of walls."
+
+# ---- Sky ---------------------------------------------------------------------
+
+[options.sky_brightness]
+label = "Sky brightness"
+type = "float"
+default = 1.0
+min = 0.2
+max = 3.0
+step = 0.05
+group = "Sky"
+description = "How brightly the city glow lights the clouds, and the world with them."
+
+[options.stars]
+label = "Stars"
+type = "float"
+default = 0.5
+min = 0.0
+max = 2.0
+step = 0.05
+group = "Sky"
+description = "Stars in the gaps of the clouds."
+
+[options.cloud_cover]
+label = "Overcast"
+type = "float"
+default = 0.75
+min = 0.0
+max = 1.0
+step = 0.05
+group = "Sky"
+description = "How much of the sky the clouds cover. Rain and storms add more."
+
+[options.cloud_height]
+label = "Cloud height"
+type = "float"
+default = 240.0
+min = 80.0
+max = 600.0
+step = 10.0
+group = "Sky"
+
+[options.cloud_thickness]
+label = "Cloud thickness"
+type = "float"
+default = 180.0
+min = 40.0
+max = 500.0
+step = 10.0
+group = "Sky"
+
+[options.cloud_size]
+label = "Cloud size"
+type = "float"
+default = 1.0
+min = 0.3
+max = 3.0
+step = 0.05
+group = "Sky"
+
+[options.cloud_density]
+label = "Cloud density"
+type = "float"
+default = 1.0
+min = 0.2
+max = 3.0
+step = 0.05
+group = "Sky"
+description = "Thin, see-through clouds to thick, heavy ones."
+
+[options.cloud_speed]
+label = "Cloud speed"
+type = "float"
+default = 3.0
+min = 0.0
+max = 20.0
+step = 0.5
+group = "Sky"
+
+[options.cloud_shadows]
+label = "Cloud shadows"
+type = "float"
+default = 0.7
+min = 0.0
+max = 1.0
+step = 0.05
+group = "Sky"
+description = "The clouds hide the moon from the ground."
+
+# ---- Weather ---------------------------------------------------------------------
+
+[options.weather]
+label = "Weather"
+type = "choice"
+values = ["dynamic", "clear", "overcast", "rain", "storm"]
+default = "dynamic"
+group = "Weather"
+description = "Dynamic: the weather changes by itself every few minutes, from a dry night to rain and thunderstorms. Clear: no rain (the clouds stay)."
+
+[options.weather_cycle]
+label = "Weather changes (minutes)"
+type = "float"
+default = 6.0
+min = 1.0
+max = 30.0
+step = 0.5
+group = "Weather"
+description = "How long a spell of weather lasts, roughly, with dynamic weather."
+
+[options.rain_amount]
+label = "Rain"
+type = "float"
+default = 1.0
+min = 0.0
+max = 1.5
+step = 0.05
+group = "Weather"
+description = "How hard it rains when it rains."
+
+[options.rain_streaks]
+label = "Rain streaks"
+type = "float"
+default = 1.0
+min = 0.0
+max = 2.0
+step = 0.05
+group = "Weather"
+
+[options.wind]
+label = "Wind"
+type = "float"
+default = 0.25
+min = 0.0
+max = 1.0
+step = 0.05
+group = "Weather"
+description = "Slants the rain and pushes the clouds, the mist and the waves."
+
+[options.wetness]
+label = "Wet streets"
+type = "float"
+default = 0.75
+min = 0.0
+max = 1.0
+step = 0.05
+group = "Weather"
+description = "How wet the open ground is even when it doesn't rain: darker, richer colours and a sheen that reflects the lamps. Rain soaks it fully."
+
+[options.puddles]
+label = "Puddles"
+type = "float"
+default = 0.5
+min = 0.0
+max = 1.0
+step = 0.05
+group = "Weather"
+description = "Mirror puddles on flat open ground; more of them in the rain."
+
+[options.lightning]
+label = "Lightning"
+type = "bool"
+default = true
+group = "Weather"
+
+[options.sound_volume]
+label = "Sound volume"
+type = "float"
+default = 1.0
+min = 0.0
+max = 2.0
+step = 0.05
+group = "Weather"
+description = "Rain, wind and thunder. 0 = silent."
+
+# ---- Light -----------------------------------------------------------------------
+
+[options.lamp_brightness]
+label = "Lamp brightness"
+type = "float"
+default = 2.6
+min = 0.3
+max = 6.0
+step = 0.05
+group = "Light"
+description = "Light of torches, lamps and every other light source."
+
+[options.lamp_falloff]
+label = "Lamp falloff"
+type = "float"
+default = 0.55
+min = 0.0
+max = 1.0
+step = 0.05
+group = "Light"
+description = "The light of lamps fades faster with distance: hot pools of light and dark corners. 0 = Luanti's even light."
+
+[options.lamp_warmth]
+label = "Lamp warmth"
+type = "float"
+default = 0.75
+min = 0.0
+max = 1.0
+step = 0.05
+group = "Light"
+description = "0 = white lamps, 1 = deep orange."
+
+[options.lamp_flicker]
+label = "Lamp flicker"
+type = "float"
+default = 0.1
+min = 0.0
+max = 1.0
+step = 0.05
+group = "Light"
+description = "Flames breathe and sputter."
+
+[options.lamp_glow]
+label = "Glowing surfaces"
+type = "float"
+default = 1.0
+min = 0.0
+max = 3.0
+step = 0.05
+group = "Light"
+description = "How brightly the faces of lamps and lava shine (and bloom)."
+
+[options.colored_light]
+label = "Coloured light"
+type = "float"
+default = 1.0
+min = 0.0
+max = 3.0
+step = 0.05
+group = "Light"
+description = "Glowing blocks (lava, lamps, portals...) tint their surroundings with their colour."
+
+[options.sky_light]
+label = "Sky light"
+type = "float"
+default = 1.0
+min = 0.2
+max = 3.0
+step = 0.05
+group = "Light"
+description = "The green light of the sky on open ground."
+
+[options.moonlight]
+label = "Moonlight"
+type = "float"
+default = 1.0
+min = 0.0
+max = 3.0
+step = 0.05
+group = "Light"
+description = "The cold light of the moon through the gaps of the clouds, with its shadows. 0 = no moon."
+
+[options.cave_light]
+label = "Cave light"
+type = "float"
+default = 0.15
+min = 0.0
+max = 1.0
+step = 0.05
+group = "Light"
+description = "A faint light where neither the sky nor a lamp reaches. 0 = pitch black."
+
+[options.foliage]
+label = "Leaf translucency"
+type = "float"
+default = 0.8
+min = 0.0
+max = 2.0
+step = 0.05
+group = "Light"
+description = "The moon shines through leaves and grass seen against it."
+
+# ---- Shadows ---------------------------------------------------------------------
+
+[options.shadows]
+label = "Moon shadows"
+type = "bool"
+default = true
+group = "Shadows"
+
+[options.shadow_softness]
+label = "Softness"
+type = "float"
+default = 1.5
+min = 0.0
+max = 4.0
+step = 0.05
+group = "Shadows"
+description = "Size of the moon as seen from the ground: the bigger, the softer the shadows grow away from what casts them."
+
+[options.shadow_distance]
+label = "Distance"
+type = "float"
+default = 96.0
+min = 32.0
+max = 256.0
+step = 8.0
+group = "Shadows"
+
+[options.ambient_occlusion]
+label = "Occlusion strength"
+type = "float"
+default = 1.0
+min = 0.0
+max = 2.0
+step = 0.05
+group = "Shadows"
+
+[options.ao_radius]
+label = "Occlusion radius"
+type = "float"
+default = 1.2
+min = 0.3
+max = 3.0
+step = 0.05
+group = "Shadows"
+
+# ---- Atmosphere ------------------------------------------------------------------
+
+[options.fog_density]
+label = "Haze"
+type = "float"
+default = 0.005
+min = 0.0
+max = 0.05
+step = 0.0005
+group = "Atmosphere"
+description = "How thick the green air is. It swallows the distance and carries the halos and the moon shafts. Rain and storms thicken it."
+
+[options.fog_height]
+label = "Fog height"
+type = "float"
+default = 30.0
+min = -40.0
+max = 200.0
+step = 2.0
+group = "Atmosphere"
+description = "World height (nodes) below which the mist gathers and the haze is thickest; both thin out above it."
+
+[options.fog_falloff]
+label = "Haze falloff"
+type = "float"
+default = 0.04
+min = 0.005
+max = 0.15
+step = 0.005
+group = "Atmosphere"
+description = "How fast the haze thins out with height."
+
+[options.mist]
+label = "Mist banks"
+type = "float"
+default = 0.35
+min = 0.0
+max = 1.0
+step = 0.05
+group = "Atmosphere"
+description = "Banks of thick mist drifting through the low ground, thicker in the rain. 0 = none."
+
+[options.shafts]
+label = "Moon shafts"
+type = "float"
+default = 1.0
+min = 0.0
+max = 3.0
+step = 0.05
+group = "Atmosphere"
+description = "How much the fog lights up towards the moon: beams through trees, windows and the gaps in the clouds."
+
+[options.lamp_halos]
+label = "Lamp halos"
+type = "float"
+default = 1.0
+min = 0.0
+max = 3.0
+step = 0.05
+group = "Atmosphere"
+description = "The glow lamps cast into the haze around them."
+
+[options.sky_haze]
+label = "Horizon haze"
+type = "float"
+default = 0.3
+min = 0.0
+max = 1.0
+step = 0.05
+group = "Atmosphere"
+description = "The distance melts into the sky. 0 = the horizon stays sharp."
+
+# ---- Water -----------------------------------------------------------------------
+
+[options.water]
+label = "Water reflections"
+type = "float"
+default = 1.0
+min = 0.0
+max = 1.0
+step = 0.05
+group = "Water"
+
+[options.reflections]
+label = "Street reflections"
+type = "float"
+default = 1.0
+min = 0.0
+max = 1.5
+step = 0.05
+group = "Water"
+description = "How much the wet streets and the puddles reflect the lamps and the sky."
+
+[options.water_murk]
+label = "Murkiness"
+type = "float"
+default = 0.55
+min = 0.0
+max = 1.0
+step = 0.05
+group = "Water"
+description = "Dark teal water that hides its bottom."
+
+[options.water_waves]
+label = "Waves"
+type = "float"
+default = 0.6
+min = 0.0
+max = 2.0
+step = 0.05
+group = "Water"
+
+[options.underwater_fog]
+label = "Underwater fog"
+type = "float"
+default = 0.1
+min = 0.01
+max = 0.4
+step = 0.01
+group = "Water"
+
+[options.caustics]
+label = "Caustics"
+type = "float"
+default = 0.6
+min = 0.0
+max = 2.0
+step = 0.05
+group = "Water"
+
+# ---- Image -----------------------------------------------------------------------
+
+[options.exposure]
+label = "Exposure"
+type = "float"
+default = 0.0
+min = -3.0
+max = 3.0
+step = 0.1
+group = "Image"
+description = "In stops: +1 = twice as bright."
+
+[options.auto_exposure]
+label = "Eye adaptation"
+type = "bool"
+default = true
+group = "Image"
+description = "The eye adjusts slowly to dark places and bright lamps (within limits: the night stays dark)."
+
+[options.bloom]
+label = "Bloom"
+type = "float"
+default = 0.16
+min = 0.0
+max = 0.6
+step = 0.01
+group = "Image"
+description = "The wide glow around the lamps and the sky."
+
+[options.contrast]
+label = "Contrast"
+type = "float"
+default = 1.18
+min = 0.5
+max = 2.0
+step = 0.02
+group = "Image"
+
+[options.saturation]
+label = "Saturation"
+type = "float"
+default = 1.12
+min = 0.0
+max = 2.0
+step = 0.02
+group = "Image"
+
+[options.shadow_tint]
+label = "Green shadows"
+type = "float"
+default = 0.5
+min = 0.0
+max = 1.0
+step = 0.05
+group = "Image"
+description = "The dark tones take the colour of the sky."
+
+[options.vignette]
+label = "Vignette"
+type = "float"
+default = 0.45
+min = 0.0
+max = 1.0
+step = 0.05
+group = "Image"
+
+[options.grain]
+label = "Film grain"
+type = "float"
+default = 0.12
+min = 0.0
+max = 1.0
+step = 0.05
+group = "Image"
+
+[options.aberration]
+label = "Lens fringing"
+type = "float"
+default = 0.2
+min = 0.0
+max = 1.0
+step = 0.05
+group = "Image"
+description = "A faint colour fringe towards the edges of the image."
+
+[options.motion_blur]
+label = "Motion blur"
+type = "float"
+default = 0.0
+min = 0.0
+max = 1.0
+step = 0.05
+group = "Image"
+description = "Blurs the image as the camera turns and moves. 0 = off."
+
+[options.letterbox]
+label = "Cinema bars"
+type = "bool"
+default = false
+group = "Image"
+description = "Black bars for a 2.39:1 cinema frame."

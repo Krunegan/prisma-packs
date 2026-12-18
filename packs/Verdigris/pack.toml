@@ -1,13 +1,13 @@
 # SPDX-FileCopyrightText: 2026 Flay Krunegan
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Verdigris: an endless green night. Whatever the time in the game, the
-# world is shown at night under a glowing green overcast, lit by warm
-# street lamps, with wet streets and mirror puddles.
+# world is shown at night under a glowing green overcast, with a pale moon,
+# rain and mirror water.
 
 name = "Verdigris"
-description = "An endless night under a glowing green sky: volumetric clouds lit by a distant city, warm street lamps with halos and wide bloom, wet streets and mirror puddles, volumetric fog with moon shafts, soft moon shadows, rain, thunder and sounds, deep teal water. The time of day never changes the look."
+description = "An endless night under a glowing green sky: volumetric clouds, a pale moon with soft shadows, volumetric fog with moon shafts, rain and thunder with sounds, deep teal water that mirrors the moon and the shore, wet ground and puddles, warm lights with halos and bloom. The time of day never changes the look."
 author = "Flay Krunegan"
-version = "0.2"
+version = "0.2.1"
 api = 1
 license = "GPL-3.0-or-later AND CC-BY-4.0 AND CC0-1.0"
 
@@ -164,7 +164,7 @@ type = "choice"
 values = ["sky only", "low", "medium", "high"]
 default = "high"
 group = "Quality"
-description = "Screen-space reflections on the water, the wet streets and the puddles. Sky only: they reflect just the sky and the clouds."
+description = "Screen-space reflections on the water, the wet ground and the puddles. Sky only: they reflect just the sky and the clouds."
 
 [options.contact_shadows]
 label = "Contact shadows"
@@ -183,7 +183,7 @@ min = 0.2
 max = 3.0
 step = 0.05
 group = "Sky"
-description = "How brightly the city glow lights the clouds, and the world with them."
+description = "How brightly the green glow lights the clouds, and the world with them."
 
 [options.stars]
 label = "Stars"
@@ -311,7 +311,7 @@ group = "Weather"
 description = "Slants the rain and pushes the clouds, the mist and the waves."
 
 [options.wetness]
-label = "Wet streets"
+label = "Wet ground"
 type = "float"
 default = 0.75
 min = 0.0
@@ -577,14 +577,14 @@ step = 0.05
 group = "Water"
 
 [options.reflections]
-label = "Street reflections"
+label = "Wet ground reflections"
 type = "float"
 default = 1.0
 min = 0.0
 max = 1.5
 step = 0.05
 group = "Water"
-description = "How much the wet streets and the puddles reflect the lamps and the sky."
+description = "How much the wet ground and the puddles reflect the lights and the sky."
 
 [options.water_murk]
 label = "Murkiness"

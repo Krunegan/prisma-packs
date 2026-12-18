@@ -49,10 +49,10 @@ thumbnails = [
 
 [packs.Verdigris]
 name = "Verdigris"
-version = "0.2"
+version = "0.2.1"
 author = "Flay Krunegan"
 license = "GPL-3.0-or-later AND CC-BY-4.0 AND CC0-1.0"
-description = "An endless night under a glowing green sky: volumetric clouds lit by a distant city, warm street lamps with halos and wide bloom, wet streets and mirror puddles, volumetric fog with moon shafts, soft moon shadows, rain, thunder and sounds, deep teal water. The time of day never changes the look."
+description = "An endless night under a glowing green sky: volumetric clouds, a pale moon with soft shadows, volumetric fog with moon shafts, rain and thunder with sounds, deep teal water that mirrors the moon and the shore, wet ground and puddles, warm lights with halos and bloom. The time of day never changes the look."
 files = [
     "6d6b15fac51240a76e3ac9e4cae74ba120663b708a969e19b4cf588a248b61d0 7537 include/atmosphere.glsl",
     "54a8b0f0fef8d4e7ec4dad25b6df2e204d063dd85b076f7a8a20cefe8d19e816 7877 include/clouds.glsl",
@@ -64,7 +64,7 @@ files = [
     "11181eab14668307c54e2aadf0539848ad08a66add3da6856ab981e7cb6db269 8843 include/water.glsl",
     "ff0cfd87eee7e457f5338c238707869c8e79e29e3d64a01842a036dfa5f13233 3920 include/weather.glsl",
     "f175477af622a6a364032e321b98a191c0fb78a28e28f61d8ba02888da36ddc1 35053 LICENSE.txt",
-    "7718505cd6e50fe128b7d19894fc0670451f71b16c8bf350e6bb5f852d5f0671 15772 pack.toml",
+    "ce368641dbd027abe58eedc28c6539910e50c0b1c752119c07dcad6a63ccc227 15766 pack.toml",
     "c9fe8960dd7bbc9460ea0275685fbc426cd69232a6603e6a94810e1413567acb 648 passes/00_noise.frag",
     "be34ec48aaa6599e58dbc3efbd988e84ea8e6dd0473957d218bd117cbdb8d406 5365 passes/02_state.frag",
     "c7ad8b2ef93a093c4c6e2f9f9a6d2592aa216b71574fb8c80488570fba22ed5a 779 passes/08_skymap.frag",
@@ -81,7 +81,7 @@ files = [
     "a33c8e92d080e9146b15d27f8b699480c7148f272e869513001f415ea788fe2e 1241 passes/55_exposure.frag",
     "02ab81b7d60380d01f279fe68b7a2037c1c4ecccd39f14101197a1478995dab9 352 passes/60_bloom_up.frag",
     "b3fd5801c74a75ed1827a23cb3f1ae11aa57217398e79c0d06f9d31d515bb50a 1287 passes/90_final.frag",
-    "6efe1c2fcfee04b6e52bba4debb57fa4b02c3be15964ac179c77fea3f56107da 1833 README.txt",
+    "d7f80f774d87536d4f4f15bdfc578d69da32cfd56487675821c0032ae6471b93 1809 README.txt",
     "b359fa89631a100baeddef5cdf6afc0b21780fd632ed9aaeadeb0d69edad1572 1033814 screenshots/1.png",
     "9cd03d6314daa8350dacd2c8899b01b729f75b464fee004e4e7ecaa670f26d4b 1050059 screenshots/2.png",
     "33a62c4d3f515706f441021f67e34f24a9785998d86dc8ea27d659567e0c7359 1172019 screenshots/3.png",

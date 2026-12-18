@@ -21,11 +21,12 @@ vec3 surfaceFromBelow(Atmos a, vec2 uv, float depth)
 	vec3 sky = hazeOnReflection(a, skyReflection(a, t), player + prisma.cameraPosition, t,
 		SKY_FOG_DIST * options.sky_haze * 0.3);
 	sky += normalizeLum(a.sunLight + vec3(1e-5)) * pow(max(dot(t, a.sunDir), 0.0), 400.0) * 12.0 * a.sunUp;
-	// Solid things above the water show against that sky, shaded and washed out
+	// Solid things above the water hide the sky behind them: they show
+	// alone, shaded and washed out (no clouds through trees and hills)
 	if (dot(gbufferNormal(uv), gbufferNormal(uv)) > 0.04) {
 		vec3 above = toLinear(texture(colorTex, uv).rgb);
 		above = mix(vec3(dot(above, vec3(0.2126, 0.7152, 0.0722))), above, 0.45);
-		sky = mix(sky * 0.25, above * 0.6, 0.4);
+		sky = above * 0.4;
 	}
 	// At grazing angles the surface mirrors the depths
 	vec3 deep = a.ambient * waterTint() * 0.15;

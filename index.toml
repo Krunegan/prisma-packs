@@ -49,7 +49,7 @@ thumbnails = [
 
 [packs.Verdigris]
 name = "Verdigris"
-version = "0.2.1"
+version = "0.2.2"
 author = "Flay Krunegan"
 license = "GPL-3.0-or-later AND CC-BY-4.0 AND CC0-1.0"
 description = "An endless night under a glowing green sky: volumetric clouds, a pale moon with soft shadows, volumetric fog with moon shafts, rain and thunder with sounds, deep teal water that mirrors the moon and the shore, wet ground and puddles, warm lights with halos and bloom. The time of day never changes the look."
@@ -59,12 +59,12 @@ files = [
     "ef01f23a8181bba8d4ab4bc9389b3055aefd7c2bacbe6a80c62df6d504adfcff 8221 include/common.glsl",
     "cc840ab81ce2cee0821dd6982941c21aabb7d22a5c64e7d681315a8e848e726a 10057 include/fog.glsl",
     "dd100ab4beefedbdcd183146b668226c2bc1db3756a091a29b6f8c60c1e43348 2468 include/grade.glsl",
-    "47d35d94523cb282219460cb304110c03b6b47eea902ae935021111fb93e5489 7991 include/light.glsl",
+    "ecd3b8cb40709495111f6e0e55bb91eae1e2de021f6c6772cabc4e9cb7ebd9ea 7838 include/light.glsl",
     "debcb8803a12b157f24002b291b77a5222cf8702680100fdffa09c7c8c819015 4673 include/shadows.glsl",
     "11181eab14668307c54e2aadf0539848ad08a66add3da6856ab981e7cb6db269 8843 include/water.glsl",
     "ff0cfd87eee7e457f5338c238707869c8e79e29e3d64a01842a036dfa5f13233 3920 include/weather.glsl",
     "f175477af622a6a364032e321b98a191c0fb78a28e28f61d8ba02888da36ddc1 35053 LICENSE.txt",
-    "ce368641dbd027abe58eedc28c6539910e50c0b1c752119c07dcad6a63ccc227 15766 pack.toml",
+    "9779bf9900cc1bab5a8ade5d61d9fc6d1cd7a63a79d5ebab04be79cfc68994e1 15766 pack.toml",
     "c9fe8960dd7bbc9460ea0275685fbc426cd69232a6603e6a94810e1413567acb 648 passes/00_noise.frag",
     "be34ec48aaa6599e58dbc3efbd988e84ea8e6dd0473957d218bd117cbdb8d406 5365 passes/02_state.frag",
     "c7ad8b2ef93a093c4c6e2f9f9a6d2592aa216b71574fb8c80488570fba22ed5a 779 passes/08_skymap.frag",

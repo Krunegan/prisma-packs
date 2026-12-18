@@ -7,7 +7,7 @@
 name = "Verdigris"
 description = "An endless night under a glowing green sky: volumetric clouds, a pale moon with soft shadows, volumetric fog with moon shafts, rain and thunder with sounds, deep teal water that mirrors the moon and the shore, wet ground and puddles, warm lights with halos and bloom. The time of day never changes the look."
 author = "Flay Krunegan"
-version = "0.2.1"
+version = "0.2.2"
 api = 1
 license = "GPL-3.0-or-later AND CC-BY-4.0 AND CC0-1.0"
 

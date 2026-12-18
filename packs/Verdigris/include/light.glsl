@@ -86,14 +86,6 @@ float lampFlicker(vec3 world)
 
 // ---- The light ------------------------------------------------------------------------
 
-// What is past the end of Luanti's fog: the sky with its clouds (sky map)
-vec3 farSky(Atmos a, vec3 dir)
-{
-	if (dir.y > 0.0 && !prisma.skyHidden)
-		return texture(skymap, skymapUv(dir)).rgb;
-	return skyDome(a, dir);
-}
-
 // Lights a pixel of the world: sRGB in (Luanti's colour), linear out
 vec3 lightWorld(vec3 color, vec2 uv, float depth, Atmos a)
 {
@@ -103,9 +95,10 @@ vec3 lightWorld(vec3 color, vec2 uv, float depth, Atmos a)
 	vec3 dir = player / max(dist, 1e-4);
 	vec3 world = player + prisma.cameraPosition;
 
-	// Past the end of Luanti's fog there is only fog: show the sky there
+	// Past the end of Luanti's fog there is only haze: the sky's glow without
+	// its clouds, which would show through far land as streaks
 	float clarity = prismaLuantiFogClarity(dist);
-	vec3 background = farSky(a, dir);
+	vec3 background = skyDome(a, dir);
 	if (clarity < 0.002)
 		return background;
 	vec3 albedoSrgb = sceneAlbedo(withoutLuantiFog(color, clarity), uv);

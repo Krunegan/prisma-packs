@@ -156,6 +156,33 @@ Atmos atmosState()
 	return a;
 }
 
+// ---- The sun's light on the ground --------------------------------------------
+
+// Sun and shade far apart, more so at night so moonlit things stand out
+float directGain(Atmos a)
+{
+	return mix(2.2, 1.4, a.day) / 1.2;
+}
+
+// A duller day under a grey sky; blue nights
+vec3 dayTint(Atmos a)
+{
+	vec3 night = mix(vec3(1.0), normalizeLum(MOON_BLUE), 0.75) * mix(1.0, 0.1, options.night_darkness);
+	return mix(night, vec3(mix(1.0, 0.8, a.overcast)), a.day);
+}
+
+// What the sun (or the moon) gives to a surface that faces it, as
+// light.glsl does, under the clouds' average shade
+vec3 sunOnGround(Atmos a)
+{
+	if (!prisma.sunAvailable)
+		return vec3(0.0);
+	float strength = prismaLuantiShadowStrength(1.0);
+	float clouds = options.clouds ? 1.0 - options.cloud_shadows * options.cloud_cover * 0.45 : 1.0;
+	return normalizeLum(a.directLight + vec3(1e-5)) * 1.2 * directGain(a) * a.directShare * saturate(strength * 2.0) *
+		strength * dayTint(a) * toLinear(prisma.dayLight) * clouds;
+}
+
 // ---- Sky ----------------------------------------------------------------------
 
 // `dir` on the plane facing `body`, in units of `size`; z < 0 behind
@@ -231,7 +258,7 @@ float starField(vec3 dir)
 	Northern lights (0 = off, the default): curtains of bent ribbons on a
 	plane, crossed by each ray at a stack of heights, so bright spots become
 	vertical streaks. Mostly towards the north (+z), fixed in the sky. They
-	light nothing (no coloured light in Aurora).
+	light nothing.
 */
 
 // The curtains at `p` (on the plane, in units of its height)
@@ -341,7 +368,7 @@ vec3 background(Atmos a, vec3 dir)
 	return skyDome(a, farDirection(dir));
 }
 
-// Stereographic map of the upper hemisphere (skymap buffer)
+// Stereographic map of the upper hemisphere (the sky map, maps.glsl)
 vec2 skymapUv(vec3 dir)
 {
 	vec3 d = normalize(vec3(dir.x, max(dir.y, 0.0), dir.z));

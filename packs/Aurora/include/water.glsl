@@ -60,7 +60,8 @@ vec3 waterSurfaceNormal(vec2 uv, vec3 world, float dist)
 vec3 skyReflection(vec3 dir)
 {
 	vec3 d = normalize(vec3(dir.x, max(dir.y, 0.02), dir.z));
-	return texture(skymap, skymapUv(d)).rgb;
+	vec2 texel = clamp(skymapUv(d) * vec2(SKYMAP_TEXELS), vec2(0.5), vec2(SKYMAP_TEXELS) - 0.5);
+	return texture(maps, (vec2(SKYMAP_AT) + texel) / MAPS_SIZE).rgb;
 }
 
 /*

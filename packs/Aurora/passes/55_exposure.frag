@@ -1,12 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Flay Krunegan
 // SPDX-License-Identifier: GPL-3.0-or-later
 /*
-	Eye adaptation into state (0, 0): a centre-weighted log-average of bloom3,
+	Eye adaptation into the state (maps.glsl): a centre-weighted log-average of bloom3,
 	followed slowly (faster towards bright), only part of the way, so caves
-	and nights stay dark.
+	and nights stay dark. And the last level of the bloom, half of bloom4.
 */
-#prisma target state
+#prisma target maps
 #include "atmosphere.glsl"
+#include <prisma/bloom.glsl>
 
 float targetExposure(Atmos a)
 {
@@ -29,8 +30,13 @@ float targetExposure(Atmos a)
 void main()
 {
 	ivec2 texel = ivec2(gl_FragCoord.xy);
-	vec4 kept = texelFetch(state, texel, 0);
-	if (texel != ivec2(0, 0)) {
+	vec4 kept = texelFetch(maps, texel, 0);
+	if (inside(texel - BLOOM_AT, bloomTexels())) {
+		vec2 uv = (vec2(texel - BLOOM_AT) + 0.5) / vec2(bloomTexels());
+		fragColor = vec4(prismaBloomDown(bloom4, uv, false), 1.0);
+		return;
+	}
+	if (texel != STATE_AT + EXPOSURE_TEXEL) {
 		fragColor = kept;
 		return;
 	}

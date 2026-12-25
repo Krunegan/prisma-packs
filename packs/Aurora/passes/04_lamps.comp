@@ -1,0 +1,67 @@
+// SPDX-FileCopyrightText: 2026 Flay Krunegan
+// SPDX-License-Identifier: GPL-3.0-or-later
+/*
+	The lamps' light, on its way through the world: each in the colour of its
+	texture, dyed by the glass it goes through (lampField, nodes.glsl).
+*/
+#prisma target lampField
+#if 0
+#prisma group 8 4 4 /* Prisma 1.0 has no world grid: there this comment goes on
+#endif
+#define AURORA_GRID
+#if 0
+*/
+#endif
+#ifdef AURORA_GRID
+#prisma catchup 32
+layout(local_size_x = 4, local_size_y = 4, local_size_z = 4) in;
+#include "common.glsl"
+#include "nodes.glsl"
+
+#define FIELD lampField
+#define PARTS LAMP_PARTS
+const float REACH = 8.0;
+#include "spread.glsl"
+
+// What a node with this colour and level gives off
+vec3 emitted(vec4 stored)
+{
+	float level = stored.a * 15.0;
+	if (level < 0.5)
+		return vec3(0.0);
+	vec3 color = stored.rgb * stored.rgb;
+	color /= max(maxOf(color), 1e-3);
+	color = max(mix(vec3(luminance(color)), color, 1.35), 0.0);
+	// Yellow lamps are flames and bulbs: warm, not lemon
+	float yellow = saturate(min(color.r, color.g) - color.b);
+	color *= vec3(1.0, 1.0 - 0.45 * yellow * min(options.torch_warmth, 1.5), 1.0);
+	color = max(mix(mix(vec3(1.0), TORCH, options.torch_warmth), color, options.lamp_color), 0.0);
+	return color * (4.5 * pow(level / 14.0, 2.0));
+}
+
+void begin(ivec3 texel)
+{
+}
+
+vec4 fromWall(ivec3 wall, ivec3 side, vec3 color)
+{
+	vec4 lamp = texelFetch(worldLightTex, wall, 0);
+	if (lamp.a < 0.03)
+		return vec4(0.0);
+	vec3 light = emitted(lamp);
+	return vec4(light, luminance(light));
+}
+
+vec4 ofNode(ivec3 texel, int kind, vec3 color, vec4 light)
+{
+	if (kind == PRISMA_CELL_EMPTY)
+		return light;
+	vec3 own = emitted(texelFetch(worldLightTex, texel, 0));
+	return light + vec4(own, luminance(own));
+}
+#else
+layout(local_size_x = 32, local_size_y = 32) in;
+void main()
+{
+}
+#endif

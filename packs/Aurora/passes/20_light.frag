@@ -5,6 +5,13 @@
 	Luanti drew over the sky (skyOverlay()). World pixels: lightWorld().
 	From under water, the surface above shows the sky bent by the waves.
 */
+#if 0
+#prisma group 1 1 1 /* Prisma 1.0 has no world grid: there this comment goes on
+#endif
+#define AURORA_GRID
+#if 0
+*/
+#endif
 #include "light.glsl"
 #include "water.glsl"
 

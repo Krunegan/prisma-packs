@@ -3,9 +3,9 @@
 # Aurora: bright, natural and vivid. Its design: docs/dev/AURORA.md in prisma-shaders.
 
 name = "Aurora"
-description = "Bright and natural: a deep blue sky with white volumetric clouds, sunbeams through the leaves, soft shadows, glowing foliage, sparkling mirror water and warm lanterns at night. Potato to Ultra profiles."
+description = "Bright and natural: a deep blue sky with white volumetric clouds, sunbeams through the leaves, soft shadows, glowing foliage, sparkling mirror water and warm lanterns at night. With Prisma 1.1, lamps shine in their own colour, stained glass paints the floor and sunlit walls light the shade. Potato to Ultra profiles."
 author = "Flay Krunegan"
-version = "0.1.2"
+version = "0.2.0"
 api = 1
 license = "GPL-3.0-or-later AND CC-BY-4.0 AND CC0-1.0"
 
@@ -34,6 +34,8 @@ enable_waving_water = false
 resolution = "shadow_resolution"
 distance = "shadow_distance"
 # Under a hidden sky: a glow low on the horizon that casts shadows
+# Stained glass is in the light (03_sun.comp) instead (Prisma 1.1)
+glass = false
 hidden_sky_light = [1.0, 0.18, 0.0]   # in the east, 10 degrees up
 
 # The overhead map also gives reflections the land off screen
@@ -41,23 +43,37 @@ hidden_sky_light = [1.0, 0.18, 0.0]   # in the east, 10 degrees up
 resolution = 1024
 distance = 96
 
+# The nodes around the camera, for coloured light (Prisma 1.1; Prisma 1.0
+# doesn't know this table, and Aurora does without: grid.glsl)
+[world]
+width = ["profile", 64, 96, 128, 160, 192]
+height = ["profile", 64, 64, 64, 96, 96]
+
 # ---- Buffers (see passes/) -------------------------------------------------
 
-[buffers.state]             # (0, 0) exposure, (1, 0) under the water surface or not,
-                            # (2, *) where the clouds are (drift.glsl)
-size = [3, 2]
-format = "rgba32f"
-filter = "nearest"
-
-[buffers.noiseTex]          # tileable noise (00_noise.frag): one fetch per 3D octave
-size = [257, 257]
+# Small maps side by side, as a pack may have 11 buffers (maps.glsl): tileable
+# noise, one fetch per 3D octave, and the state kept between frames
+# (02_maps.frag); sky + clouds of the whole upper hemisphere, for reflections
+# (08_skymap.frag); the eye's exposure and the last level of the bloom
+# (55_exposure.frag)
+[buffers.maps]
+size = [450, 272]
 format = "rgba16f"
 filter = "linear"
 
-[buffers.skymap]            # sky + clouds of the whole upper hemisphere (reflections)
-size = [192, 192]
+# Light in the world grid (nodes.glsl): the sun's way, the lamps' light and
+# the sunlight given back by the ground and the walls
+[buffers.sunField]
+world = true
 format = "rgba16f"
-filter = "linear"
+
+[buffers.lampField]
+world = true
+format = "rgba16f"
+
+[buffers.dayField]
+world = true
+format = "rgba16f"
 
 [buffers.clouds]            # the cloud layer: rgb = its light, a = its opacity
 scale = 0.5
@@ -87,10 +103,6 @@ format = "rgba16f"
 
 [buffers.bloom4]
 scale = 0.0625
-format = "rgba16f"
-
-[buffers.bloom5]
-scale = 0.03125
 format = "rgba16f"
 
 # ---- Quality -------------------------------------------------------------------
@@ -132,6 +144,13 @@ label = "Sun shadows"
 type = "bool"
 default = true
 group = "Modules"
+
+[options.colored_light]
+label = "Coloured light"
+type = "bool"
+default = true
+group = "Modules"
+description = "Lamps shine in the colour of their texture, stained glass dyes the sun and the lamps, and sunlit walls light the shade. Its strength is under Light. Off: faster, and Aurora's plainer light. Needs Prisma 1.1."
 
 [options.ao]
 label = "Ambient occlusion"
@@ -320,6 +339,26 @@ max = 1.0
 step = 0.05
 group = "Light"
 description = "How dark the nights are. The moon still lights them a deep blue."
+
+[options.lamp_color]
+label = "Lamp colours"
+type = "float"
+default = 1.0
+min = 0.0
+max = 1.5
+step = 0.05
+group = "Light"
+description = "Each lamp shines in the colour of its texture. 0: all of them warm, like lanterns."
+
+[options.bounce]
+label = "Bounced light"
+type = "float"
+default = 1.0
+min = 0.0
+max = 2.0
+step = 0.05
+group = "Light"
+description = "Sunlit ground and walls light the shade around them in their own colour."
 
 [options.torch_brightness]
 label = "Lantern brightness"

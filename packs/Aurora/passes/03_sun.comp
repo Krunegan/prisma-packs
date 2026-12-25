@@ -1,0 +1,75 @@
+// SPDX-FileCopyrightText: 2026 Flay Krunegan
+// SPDX-License-Identifier: GPL-3.0-or-later
+/*
+	How the sun gets to each node, dyed by the glass on its way, and how open
+	the sky is there (sunField, nodes.glsl). Every SUN_PARTS frames one node of
+	every 64 is worked out again: the sun hardly moves, and a change in the
+	world shows within a few seconds. When the sun jumps, all of them within 8 frames.
+*/
+#prisma target sunField
+#if 0
+#prisma group 16 16 16 /* Prisma 1.0 has no world grid: there this comment goes on
+#endif
+#define AURORA_GRID
+#if 0
+*/
+#endif
+#ifdef AURORA_GRID
+#prisma catchup 64
+layout(local_size_x = 4, local_size_y = 4, local_size_z = 4) in;
+#include "common.glsl"
+#include "nodes.glsl"
+
+vec4 reaching(ivec3 texel)
+{
+	vec4 node = texelFetch(worldTex, texel, 0);
+	int kind = worldKindOf(node);
+	if (kind == PRISMA_CELL_SOLID || worldDarkOf(node) || !prisma.sunAvailable)
+		return vec4(0.0);
+	vec3 at = vec3(worldCellOf(texel));
+	bool left;
+	vec4 sun = prisma.lightDirection.y > 0.02 ? lightAlong(at, prisma.lightDirection, 200.0, false, left)
+		: vec4(1.0, 1.0, 1.0, 0.0);
+	float sky = 0.36 * lightAlong(at, vec3(0.0, 1.0, 0.0), 64.0, false, left).a;
+	for (int i = 0; i < 4; i++) {
+		vec2 side = vec2(i < 2 ? i * 2 - 1 : 0, i < 2 ? 0 : i * 2 - 5) * 0.707;
+		sky += 0.16 * lightAlong(at, vec3(side.x, 0.707, side.y), 90.0, false, left).a;
+	}
+	// Within glass, its own dye too
+	if (kind == PRISMA_CELL_TRANSLUCENT)
+		sun.rgb *= glassDye(node.rgb * node.rgb, true);
+	float reaches = sun.a + sky / 64.0;
+	return vec4(sun.rgb * reaches, reaches);
+}
+
+void main()
+{
+	ivec3 size = ivec3(prisma.worldSize), first = prismaVoxel * 4;
+	if (!options.colored_light || any(greaterThanEqual(first, size)))
+		return;
+	ivec3 before = ivec3(prisma.prevWorldOrigin);
+	if (ivec3(prisma.worldOrigin) != before)
+		for (int k = 0; k < 64; k++) {
+			ivec3 texel = first + ivec3(k & 3, (k >> 2) & 3, k >> 4);
+			ivec3 cell = worldCellOf(texel);
+			if (any(lessThan(cell, before)) || any(greaterThanEqual(cell, before + size)))
+				imageStore(prismaImage, texel, vec4(0.0));
+		}
+
+	bool jumped = stateAt(SUN_TEXEL).a < 8.0 && prisma.worldAge > 200.0;
+	if (!jumped && prisma.worldAge > 200.0 && ((first.z >> 2) + prisma.frameCounter) % SUN_PARTS != 0)
+		return;
+	int turn = (prisma.frameCounter / (prisma.worldAge > 200.0 ? SUN_PARTS : 1) * 13 + first.x * 3 + first.y * 5 + first.z * 11) & 63;
+	int many = jumped ? 8 : 1;
+	for (int k = 0; k < many; k++) {
+		int n = many > 1 ? (prisma.frameCounter & 7) * 8 + k : turn;
+		ivec3 texel = first + ivec3(n & 3, (n >> 2) & 3, n >> 4);
+		imageStore(prismaImage, texel, reaching(texel));
+	}
+}
+#else
+layout(local_size_x = 32, local_size_y = 32) in;
+void main()
+{
+}
+#endif

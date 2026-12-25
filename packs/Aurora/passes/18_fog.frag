@@ -6,6 +6,13 @@
 	added light, a = distance and transmittance (packed).
 */
 #prisma target fog
+#if 0
+#prisma group 1 1 1 /* Prisma 1.0 has no world grid: there this comment goes on
+#endif
+#define AURORA_GRID
+#if 0
+*/
+#endif
 #include "fog.glsl"
 
 void main()

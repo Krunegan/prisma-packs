@@ -9,6 +9,10 @@
 
 #if PROFILE == PROFILE_POTATO
 // Low with the costliest passes cut further
+#define LAMP_PARTS 4
+#define SUN_PARTS 4
+#define DAY_PARTS 4
+#define GLASS_NODES 0
 #define FOG_STEPS 4
 #define FOG_UPSAMPLE 0
 #define FOG_CLOUD_PER_STEP 0
@@ -29,6 +33,10 @@
 #define SSR_REFINE 0
 #define CONTACT_SHADOWS 0
 #elif PROFILE == PROFILE_LOW
+#define LAMP_PARTS 2
+#define SUN_PARTS 2
+#define DAY_PARTS 3
+#define GLASS_NODES 4
 #define FOG_STEPS 8
 #define CLOUD_STEPS 16
 #define CLOUD_LIGHT_STEPS 3
@@ -43,6 +51,10 @@
 #define SSR_REFINE 0
 #define CONTACT_SHADOWS 0
 #elif PROFILE == PROFILE_MEDIUM
+#define LAMP_PARTS 2
+#define SUN_PARTS 2
+#define DAY_PARTS 3
+#define GLASS_NODES 8
 #define FOG_STEPS 12
 #define CLOUD_STEPS 24
 #define CLOUD_LIGHT_STEPS 4
@@ -57,6 +69,10 @@
 #define SSR_REFINE 3
 #define CONTACT_SHADOWS 0
 #elif PROFILE == PROFILE_HIGH
+#define LAMP_PARTS 1
+#define SUN_PARTS 1
+#define DAY_PARTS 2
+#define GLASS_NODES 14
 #define FOG_STEPS 20
 #define CLOUD_STEPS 36
 #define CLOUD_LIGHT_STEPS 5
@@ -71,6 +87,10 @@
 #define SSR_REFINE 4
 #define CONTACT_SHADOWS 1
 #else
+#define LAMP_PARTS 1
+#define SUN_PARTS 1
+#define DAY_PARTS 2
+#define GLASS_NODES 24
 #define FOG_STEPS 32
 #define CLOUD_STEPS 56
 #define CLOUD_LIGHT_STEPS 7
@@ -85,6 +105,10 @@
 #define SSR_REFINE 6
 #define CONTACT_SHADOWS 1
 #endif
+
+// LAMP_PARTS, SUN_PARTS, DAY_PARTS: frames in which each kind of light goes
+// through all of the world grid. GLASS_NODES: how far the panes of stained glass have sharp edges on
+// what the sun reaches through them
 
 // Fog upsampling: 4 x 4 nearest texels (1) or 2 x 2 (0)
 #ifndef FOG_UPSAMPLE

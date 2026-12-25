@@ -14,7 +14,7 @@ void main()
 	// ACES is darker in the mid-tones than Luanti's curve: +0.5 EV
 	float ev = options.exposure + 0.5;
 	if (options.auto_exposure)
-		ev += texelFetch(state, ivec2(0, 0), 0).r;
+		ev += stateAt(EXPOSURE_TEXEL).r;
 	float k = exp2(ev);
 	color *= k;
 	// bloom1 holds the sum of five levels

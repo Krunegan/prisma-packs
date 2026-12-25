@@ -3,7 +3,8 @@
 /*
 	Haze (thinner with height) and low morning mist (3D noise banks).
 	18_fog.frag marches each ray near the camera; each step asks the shadow
-	map and the clouds whether the sun reaches it, giving true light shafts.
+	map and the clouds whether the sun reaches it, giving true light shafts
+	(dyed by stained glass, grid.glsl).
 	Sky light fills the air where the sky is open (overhead map). The rest
 	of the ray is integrated in closed form. Energy conserving per step.
 */
@@ -12,11 +13,15 @@
 
 #include "clouds.glsl"
 #include "shadows.glsl"
+#include "grid.glsl"
 
 // Haze under a hidden sky, relative to the open-air haze
 const float HIDDEN_HAZE = 1.6;
 // ...and from how far the glow lights it (not the air around the camera)
 const vec2 HIDDEN_GLOW_NEAR = vec2(8.0, 56.0);
+
+// Sunlight that the dust of a room gives back, per node
+const float INDOOR_DUST = 0.026;
 
 struct FogParams {
 	float haze;      // density at fog_height
@@ -160,6 +165,7 @@ vec4 fogAlong(Atmos a, vec3 dir, float dist, bool sky, float jitter)
 	float hazeScale = mix(1.0, options.sky_haze, skyMix);
 	float T = 1.0;
 	vec3 light = vec3(0.0);
+	vec4 dye = vec4(-1.0); // asked for once every three steps
 
 	float marchEnd = min(dist, max(prisma.shadowDistance * 1.25, 96.0));
 #if !FOG_CLOUD_PER_STEP
@@ -183,15 +189,24 @@ vec4 fogAlong(Atmos a, vec3 dir, float dist, bool sky, float jitter)
 		float sigma = fogDensity(f, world) * hazeScale * mix(0.35, 1.0, skyVis);
 		if (sigma < 1e-6)
 			continue;
-		float vis = 0.0;
+		vec3 vis = vec3(0.0);
 		if (maxOf(l.sun) > 1e-5) {
-			vis = hardShadow(player);
+			float reaches = hardShadow(player);
 #if FOG_CLOUD_PER_STEP
-			if (vis > 0.0)
-				vis *= cloudShadow(world, L, 1);
+			if (reaches > 0.0)
+				reaches *= cloudShadow(world, L, 1);
 #else
-			vis *= rayCloud;
+			reaches *= rayCloud;
 #endif
+			if (reaches > 0.0) {
+				bool roofed = skyVis < 0.9;
+				if (roofed || i % 3 == 0 || dye.x < 0.0)
+					dye = airDye(world);
+				vis = reaches * dye.rgb;
+				// In a room the air is thin, and its dust shows the sun's way
+				if (roofed)
+					light += T * a.directLight * vis * (INDOOR_DUST * options.shafts * dt * dye.a * airIndoors(world));
+			}
 		}
 		if (prisma.skyHidden)
 			vis *= smoothstep(HIDDEN_GLOW_NEAR.x, HIDDEN_GLOW_NEAR.y, tm);

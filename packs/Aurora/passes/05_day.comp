@@ -1,0 +1,65 @@
+// SPDX-FileCopyrightText: 2026 Flay Krunegan
+// SPDX-License-Identifier: GPL-3.0-or-later
+/*
+	Sunlight given back by the ground and the walls it falls on, in their
+	colour and in that of the glass it came through: it goes on into the shade,
+	around corners and in by doors. And with it, how much of the sky's light
+	comes in (dayField, nodes.glsl).
+*/
+#prisma target dayField
+#if 0
+#prisma group 8 4 4 /* Prisma 1.0 has no world grid: there this comment goes on
+#endif
+#define AURORA_GRID
+#if 0
+*/
+#endif
+#ifdef AURORA_GRID
+#prisma catchup 40
+layout(local_size_x = 4, local_size_y = 4, local_size_z = 4) in;
+#include "common.glsl"
+#include "nodes.glsl"
+
+#define FIELD dayField
+// (faster at first, while the place is still coming in)
+#define PARTS (prisma.worldAge < 900.0 ? 1 : DAY_PARTS)
+const float REACH = 12.0;
+#include "spread.glsl"
+
+const float GIVEN = 4.0;  // what a sunlit wall gives to the node next to it
+
+bool dark;  // down in a cave, where the grid has holes: nobody has looked there yet
+vec3 sun;   // that reaches this node
+float sky;  // how open it is there
+
+void begin(ivec3 texel)
+{
+	dark = worldDarkOf(texelFetch(worldTex, texel, 0));
+	vec4 reaches = texelFetch(sunField, texel, 0);
+	float some = floor(reaches.a * 8.0 + 0.01) / 8.0;
+	sky = saturate((reaches.a - some) * 64.0);
+	sun = reaches.rgb / max(reaches.a, 1e-4) * some * stateAt(LIGHT_TEXEL).rgb;
+}
+
+vec4 fromWall(ivec3 wall, ivec3 side, vec3 color)
+{
+	return vec4(color * sun * (max(dot(vec3(-side), prisma.lightDirection), 0.0) * GIVEN), 0.0);
+}
+
+vec4 ofNode(ivec3 texel, int kind, vec3 color, vec4 light)
+{
+	if (dark)
+		return vec4(0.0);
+	// Slabs, plants and leaves are sunlit inside their own node
+	if (kind == PRISMA_CELL_SLAB || kind == PRISMA_CELL_LEAVES)
+		light.rgb += color * sun * (0.12 * GIVEN);
+	// Under the open sky most of it is lost upwards, and the sky's comes in
+	float open = 0.55 * sky * sky;
+	return vec4(light.rgb * (1.0 - open), mix(light.a, 1.0, open));
+}
+#else
+layout(local_size_x = 32, local_size_y = 32) in;
+void main()
+{
+}
+#endif

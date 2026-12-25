@@ -8,13 +8,20 @@
 #prisma target ao
 #include "common.glsl"
 
+// The middle of the pixel at `uv`: the depth there is that of its middle, and
+// taken for that of a place beside it, flat walls would shade themselves
+vec2 pixelMiddle(vec2 uv)
+{
+	return (floor(uv * prisma.viewSize) + 0.5) * prisma.texelSize;
+}
+
 float horizonCos(vec3 P, vec3 V, vec2 uv, vec2 stepUv, float radius, float jitter)
 {
 	float best = -1.0;
 	for (int j = 0; j < AO_STEPS; j++) {
 		float s = (float(j) + jitter) / float(AO_STEPS);
 		s = s * s * 0.9 + 0.1 * s; // denser close to the pixel
-		vec2 q = uv + stepUv * s;
+		vec2 q = pixelMiddle(uv + stepUv * s);
 		if (!onScreenUv(q))
 			break;
 		float d = texture(depthTex, q).r;
@@ -34,7 +41,8 @@ float horizonCos(vec3 P, vec3 V, vec2 uv, vec2 stepUv, float radius, float jitte
 
 void main()
 {
-	float depth = texture(depthTex, texcoord).r;
+	vec2 here = pixelMiddle(texcoord);
+	float depth = texture(depthTex, here).r;
 #if AO_SLICES == 0
 	fragColor = vec4(1.0, 1e4, 0.0, 1.0);
 	return;
@@ -43,9 +51,9 @@ void main()
 		fragColor = vec4(1.0, 1e4, 0.0, 1.0);
 		return;
 	}
-	vec3 P = viewPosition(texcoord, depth);
+	vec3 P = viewPosition(here, depth);
 	float dist = length(P);
-	vec3 worldN = gbufferNormal(texcoord);
+	vec3 worldN = gbufferNormal(here);
 	float fade = 1.0 - smoothstep(48.0, 96.0, dist);
 	if (dot(worldN, worldN) < 0.5 || fade <= 0.0) {
 		fragColor = vec4(1.0, dist, 0.0, 1.0);
@@ -80,8 +88,8 @@ void main()
 		}
 		float cosN = saturate(dot(projN, V) / projLen);
 		float n = sign(dot(ortho, projN)) * acos(cosN);
-		float c0 = horizonCos(P, V, texcoord, stepUv, radius, noiseB);
-		float c1 = horizonCos(P, V, texcoord, -stepUv, radius, noiseB);
+		float c0 = horizonCos(P, V, here, stepUv, radius, noiseB);
+		float c1 = horizonCos(P, V, here, -stepUv, radius, noiseB);
 		float h0 = -acos(clamp(c1, -1.0, 1.0));
 		float h1 = acos(clamp(c0, -1.0, 1.0));
 		h0 = n + clamp(h0 - n, -0.5 * PI, 0.5 * PI);

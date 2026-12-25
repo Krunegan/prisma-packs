@@ -4,8 +4,8 @@
 	Shared helpers: colour, noise, phase functions, screen.
 
 	The scene is in approximate sRGB between passes (may exceed 1); light is
-	worked out in linear. Pack buffers hold linear colour. noiseTex
-	(00_noise.frag) gives one-fetch 3D (r, g) and 2D (b) value noise.
+	worked out in linear. Pack buffers hold linear colour. The noise in
+	`maps` (02_maps.frag) gives one-fetch 3D (r, g) and 2D (b) value noise.
 */
 #ifndef AURORA_COMMON
 #define AURORA_COMMON
@@ -15,9 +15,13 @@
 #include <prisma/screen.glsl>
 #include <prisma/luanti.glsl>
 #include "quality.glsl"
+#include "maps.glsl"
 
 const float PI = 3.14159265;
 const float TAU = 6.28318531;
+
+// The light of a flame
+const vec3 TORCH = vec3(1.00, 0.56, 0.24);
 
 // The wind that pushes the clouds, the mist and the waves
 const vec2 WIND_DIR = vec2(0.94, 0.33);
@@ -52,7 +56,6 @@ vec3 hash33(vec3 p)
 const float NOISE_SIZE = 256.0;        // lattice cells; the buffer is one texel bigger
 const vec2 NOISE_SLICE = vec2(37.0, 17.0);
 
-#ifndef AURORA_NO_NOISE_TEX
 // Smooth 3D value noise, 0..1: one fetch
 float vnoise3(vec3 x)
 {
@@ -60,7 +63,7 @@ float vnoise3(vec3 x)
 	vec3 f = fract(x);
 	f = f * f * (3.0 - 2.0 * f);
 	vec2 cell = mod(p.xy + NOISE_SLICE * p.z, NOISE_SIZE);
-	vec2 rg = texture(noiseTex, (cell + f.xy + 0.5) / (NOISE_SIZE + 1.0)).rg;
+	vec2 rg = texture(maps, (cell + f.xy + 0.5) / MAPS_SIZE).rg;
 	return mix(rg.x, rg.y, f.z);
 }
 
@@ -71,7 +74,7 @@ float vnoise2(vec2 x)
 	vec2 f = fract(x);
 	f = f * f * (3.0 - 2.0 * f);
 	vec2 cell = mod(p, NOISE_SIZE);
-	return texture(noiseTex, (cell + f + 0.5) / (NOISE_SIZE + 1.0)).b;
+	return texture(maps, (cell + f + 0.5) / MAPS_SIZE).b;
 }
 
 float fbm2(vec2 p, int octaves)
@@ -108,7 +111,6 @@ float caustics(vec2 p, float t)
 	float c = 1.0 - saturate(abs(n1 - n2) * 5.0);
 	return c * c * c * c;
 }
-#endif
 
 // ---- Phase functions ------------------------------------------------------------------
 
@@ -191,10 +193,10 @@ bool inLiquidNode()
 }
 
 // Underwater: in a liquid node AND below its surface (floating, the eyes
-// are often in the node but above the surface; see 02_state.frag)
+// are often in the node but above the surface; see 02_maps.frag)
 bool underwater()
 {
-	return inLiquidNode() && texelFetch(state, ivec2(1, 0), 0).r > 0.5;
+	return inLiquidNode() && stateAt(WATER_TEXEL).r > 0.5;
 }
 
 #endif

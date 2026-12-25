@@ -6,7 +6,8 @@
 	  * sun or moon: most of the daylight, through soft, cloud and contact
 	    shadows, with the surface's terminator;
 	  * sky: blue fill in the shade, with ambient occlusion;
-	  * torches: warm, pooling around the flame; no coloured light;
+	  * torches: warm, pooling around the flame; lamps, in their own colour;
+	  * stained glass dyes both, and sunlit walls light the shade (grid.glsl);
 	  * light through leaves and grass, caustics under water;
 	  * satin finish: a soft sun and sky sheen on sunlit blocks only.
 	Luanti's fog is undone here; 40_fog_apply.frag adds the pack's.
@@ -16,8 +17,7 @@
 
 #include "clouds.glsl"
 #include "shadows.glsl"
-
-const vec3 TORCH = vec3(1.00, 0.56, 0.24);
+#include "grid.glsl"
 
 // ---- Ambient occlusion ------------------------------------------------------------
 
@@ -46,6 +46,9 @@ float occlusionAt(vec2 uv, float dist)
 	return pow(occ, options.ambient_occlusion);
 #endif
 }
+
+// How bright the grid's lamps are
+const float LAMP_LEVEL = 0.6;
 
 // ---- Torches ----------------------------------------------------------------------
 
@@ -157,7 +160,8 @@ vec3 lightWorld(vec3 color, vec2 uv, float depth, Atmos a)
 		: (prisma.skyHidden && prisma.shadowAvailable ? 1.0 : 0.0);
 	float share = a.directShare * saturate(strength * 2.0);
 	float vis = 1.0;
-	float lit = 0.0;
+	vec3 lit = vec3(0.0);
+	vec3 dye = vec3(1.0);
 	if (share > 0.001) {
 		float sunSize = (0.004 + 0.008 * options.shadow_softness) * (1.0 + 2.5 * a.overcast);
 		vis = softShadow(player, normal, sunSize);
@@ -168,10 +172,14 @@ vec3 lightWorld(vec3 color, vec2 uv, float depth, Atmos a)
 			vis *= mix(contactShadow(view, L, ign(gl_FragCoord.xy)), 1.0, smoothstep(24.0, 48.0, dist));
 #endif
 		float terminator = hasNormal ? smoothstep(-0.02, 0.22, dot(normal, L)) : 1.0;
-		lit = vis * terminator;
+		if (vis > 0.0 && terminator > 0.0 && natural > 0.0)
+			dye = sunDye(world + normal * 0.02, hasNormal ? dot(normal, L) : 0.5);
+		lit = vis * terminator * dye;
 	}
 	// Shadows fade at sunrise and sunset, as the light switches body
-	lit = mix(1.0, lit, strength);
+	// (a wall along the sun's way gets none of it, only noise)
+	vec3 sunlight = share > 0.001 ? lit * (hasNormal ? smoothstep(0.0, 0.08, dot(normal, L)) : 1.0) : vec3(1.0);
+	lit = mix(vec3(1.0), lit, strength);
 
 	// ---- Sky: the blue of the sky above fills the shade
 	float occlusion = liquid ? 1.0 : occlusionAt(uv, dist);
@@ -180,21 +188,17 @@ vec3 lightWorld(vec3 color, vec2 uv, float depth, Atmos a)
 	skyTint = mix(vec3(1.0), skyTint, 0.4);
 
 	vec3 direct = normalizeLum(a.directLight + vec3(1e-5)) * 1.2;
-	// Sun and shade far apart, more so at night so moonlit things stand out
-	float directGain = mix(2.2, 1.4, a.day) / 1.2;
 	float fillGain = mix(0.5, 0.85, a.day);
-	vec3 mulNatural = direct * directGain * share * lit +
+	vec3 mulNatural = direct * directGain(a) * share * lit +
 		skyTint * (1.0 - share) * occlusion * options.sky_light * fillGain;
-	// A duller day under a grey sky; blue nights
-	float dayLevel = mix(1.0, 0.8, a.overcast);
-	vec3 nightTint = mix(vec3(1.0), normalizeLum(MOON_BLUE), 0.75);
-	vec3 nightLevel = nightTint * mix(1.0, 0.1, options.night_darkness);
-	mulNatural *= mix(nightLevel, vec3(dayLevel), a.day);
+	mulNatural *= dayTint(a);
 
-	// ---- Torches and lanterns
+	// ---- Torches and lanterns, each in its own colour
+	GridLight grid = gridLight(world, normal);
 	float level = max(blockLevel, 1e-3);
 	float falloff = pow(level, 1.0 + 1.6 * options.torch_falloff) / level;
 	vec3 torchColor = mix(vec3(1.0), normalizeLum(TORCH), options.torch_warmth);
+	torchColor = mix(torchColor, grid.hue, grid.use * grid.known);
 	vec3 mulTorch = torchColor * options.torch_brightness * falloff * torchFlicker(world) * mix(0.85, 1.0, occlusion);
 	// Under a hidden sky a faint glow of the place's colour fills the shade
 	if (prisma.skyHidden)
@@ -205,17 +209,54 @@ vec3 lightWorld(vec3 color, vec2 uv, float depth, Atmos a)
 	if (prisma.skyHidden)
 		base += original * normalizeLum(a.directLight + vec3(1e-5)) * maxOf(a.directLight) * 2.4 * share * lit * receives;
 
+	// ---- Near the camera, the light of the world grid: smooth, in the colour
+	// of each lamp, and with the sunlight that the ground and walls give back.
+	// In the open it is the same as above
+	if (grid.use > 0.0 && !liquid && kind != PRISMA_MAT_ENTITY && kind != PRISMA_MAT_NONE &&
+		kind != PRISMA_MAT_LIQUID_OPAQUE) {
+		// The grid has holes where nobody has looked yet, and light comes in by
+		// them. Where Luanti has none at all there is none, or not much near
+		// daylight (02_maps.frag)
+		float sure = stateAt(LOOK_TEXEL).g;
+		float known = saturate(luantiLevel(uv, world, normal, sure) * 6.0);
+		known = max(known, min(0.12 * sure / max(grid.sky, 1e-4), 1.0));
+		grid.sky *= known;
+		grid.bounce *= known;
+		sunlight *= known;
+		vec3 albedo = surfaceColorAt(uv, world, normal, dist, original);
+		vec3 day;
+		if (prisma.sunAvailable) {
+			// Without shadows, or while they fade, the sun is where the sky is
+			bool shadowed = prisma.shadowAvailable && options.shadows;
+			vec3 sun = mix(vec3(grid.sky), shadowed ? sunlight * smoothstep(0.0, 0.02, grid.sky) : sunlight * grid.sky, strength);
+			day = direct * directGain(a) * share * sun +
+				skyTint * (1.0 - share) * occlusion * options.sky_light * fillGain * grid.sky;
+			day *= dayTint(a) * toLinear(min(prisma.dayLight, vec3(1.0)) * faceShade(normal));
+			// It is for the shade: in the sun it hardly shows
+			float shade = 1.0 - 0.7 * saturate(luminance(sun) * strength);
+			// and under the open sky, the sky already lights it
+			shade *= mix(1.0, 0.35, smoothstep(0.15, 0.6, grid.sky));
+			day += grid.bounce * (options.bounce * shade * occlusion);
+		} else {
+			day = mulNatural * toLinear(gbufferSkyLight(uv) * prisma.dayLight);
+		}
+		// Lamps that the grid doesn't know: Luanti's light
+		vec3 lamps = mix(mulTorch * toLinear(vec3(blockLevel)), grid.lamps * options.torch_brightness * LAMP_LEVEL *
+			torchFlicker(world) * mix(0.6, 1.0, occlusion), grid.known);
+		base = mix(base, mix(original, albedo * withSky(day, lamps), receives), grid.use);
+	}
+
 	// ---- Leaves and grass let the sun through when seen against it
 	if ((kind == PRISMA_MAT_LEAVES || kind == PRISMA_MAT_PLANTS) && options.foliage > 0.0) {
 		float against = pow(saturate(dot(dir, L)), 3.0);
-		float through = vis * share * natural * (0.12 + against * 1.4);
+		vec3 through = vis * dye * share * natural * (0.12 + against * 1.4);
 		// Light through a leaf: a deeper, warmer green
 		vec3 leaf = original * mix(vec3(1.0), vec3(1.05, 1.1, 0.7), 0.5);
-		base += leaf * direct * through * options.foliage * dayLevel;
+		base += leaf * direct * through * options.foliage * mix(1.0, 0.8, a.overcast);
 	}
 
 	// ---- Satin finish: direct light only; not on light sources, liquids or plants
-	float sunlit = lit * smoothstep(0.0, 0.3, share) * natural;
+	float sunlit = luminance(lit) * smoothstep(0.0, 0.3, share) * natural;
 	if (options.satin > 0.0 && sunlit > 0.001 && hasNormal && !liquid && kind != PRISMA_MAT_LEAVES &&
 		kind != PRISMA_MAT_PLANTS) {
 		vec3 sun = a.directLight * satinSun(dir, normal, L) * lit * share;
@@ -227,7 +268,7 @@ vec3 lightWorld(vec3 color, vec2 uv, float depth, Atmos a)
 	// ---- Under the water: caustics where the sun reaches
 	if (underwater() && hasNormal && options.caustics > 0.0) {
 		vec2 p = world.xz - L.xz / max(L.y, 0.2) * world.y;
-		float here = lit * share * natural * max(dot(normal, L), 0.0) * (1.0 - smoothstep(6.0, 32.0, dist));
+		vec3 here = lit * share * natural * max(dot(normal, L), 0.0) * (1.0 - smoothstep(6.0, 32.0, dist));
 		base *= 1.0 + caustics(p, prisma.frameTimeCounter) * options.caustics * 2.5 * here;
 	}
 

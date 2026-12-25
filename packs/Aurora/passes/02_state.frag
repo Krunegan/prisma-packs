@@ -1,11 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Flay Krunegan
 // SPDX-License-Identifier: GPL-3.0-or-later
 /*
-	state buffer (2 x 1), kept between frames: (0, 0) exposure
-	(55_exposure.frag), (1, 0) camera under the water surface.
+	state buffer (3 x 2), kept between frames: (0, 0) exposure
+	(55_exposure.frag), (1, 0) camera under the water surface, (2, 0) and
+	(2, 1) where the clouds are (drift.glsl).
 */
 #prisma target state
 #include "common.glsl"
+#include "drift.glsl"
 
 /*
 	Under the water surface? In a liquid node the camera floats if a water
@@ -51,5 +53,10 @@ vec4 cameraSubmerged()
 void main()
 {
 	ivec2 texel = ivec2(gl_FragCoord.xy);
-	fragColor = texel.x == 1 ? cameraSubmerged() : texelFetch(state, texel, 0);
+	if (texel == CLOUD_TEXEL)
+		fragColor = updateCloudOffset(cloudVelocity());
+	else if (texel == SEED_TEXEL)
+		fragColor = updateSeed();
+	else
+		fragColor = texel.x == 1 ? cameraSubmerged() : texelFetch(state, texel, 0);
 }

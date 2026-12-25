@@ -11,6 +11,7 @@
 #define AURORA_CLOUDS
 
 #include "atmosphere.glsl"
+#include "drift.glsl"
 
 const float CLOUD_FAR = 14000.0;
 
@@ -34,9 +35,9 @@ CloudLayer cloudLayer()
 	c.cover = options.cloud_cover;
 	c.scale = options.cloud_size;
 	float t = prisma.frameTimeCounter;
-	float speed = options.cloud_speed;
-	c.wind = WIND_DIR * t * speed;
-	c.drift = vec3(WIND_DIR.x, 0.0, WIND_DIR.y) * t * speed * 1.25 + vec3(0.0, -t * 0.3, 0.0);
+	// Moved frame by frame by the wind (drift.glsl), from a place of its own each session
+	c.wind = cloudOffset();
+	c.drift = vec3(c.wind.x, 0.0, c.wind.y) * 1.25 + vec3(0.0, -t * 0.3, 0.0);
 	c.sigma = 0.08;
 	return c;
 }

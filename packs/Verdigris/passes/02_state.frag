@@ -1,12 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Flay Krunegan
 // SPDX-License-Identifier: GPL-3.0-or-later
 /*
-	state buffer (6 x 2), kept between frames:
+	state buffer (7 x 2), kept between frames:
 	  column 0: weather, eased (r rain, g wetness, b overcast, a started);
 	  column 1: row 0 exposure (55_exposure.frag), row 1 camera underwater;
 	  columns 2-5: sound controls (pack.toml [sounds.*]): row 0 volume,
 	  pitch, trigger, pan; row 1 muffle. 2 rain, 3 wind (loops); 4 near and
-	  5 far thunder, delayed by distance (343 m/s) and panned.
+	  5 far thunder, delayed by distance (343 m/s) and panned;
+	  column 6: where the clouds are (drift.glsl): row 0 the offset, row 1
+	  this session's seed.
 */
 #prisma target state
 #include "weather.glsl"
@@ -117,6 +119,14 @@ void main()
 {
 	ivec2 texel = ivec2(gl_FragCoord.xy);
 	vec4 w = updateWeather();
+	if (texel == CLOUD_TEXEL) {
+		fragColor = updateCloudOffset(cloudVelocity(smoothstep(0.75, 1.0, w.r)));
+		return;
+	}
+	if (texel == SEED_TEXEL) {
+		fragColor = updateSeed();
+		return;
+	}
 	if (texel.x == 0) {
 		fragColor = w;
 		return;

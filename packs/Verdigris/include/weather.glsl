@@ -13,6 +13,7 @@
 #define VERDIGRIS_WEATHER
 
 #include "common.glsl"
+#include "drift.glsl"
 
 struct Weather {
 	float overcast;
@@ -45,8 +46,9 @@ vec2 targetWeather()
 #elif WEATHER == WEATHER_STORM
 	return vec2(1.0, 1.0);
 #else
-	// Two walks at different speeds: long spells with some wobble
-	float t = prisma.frameTimeCounter / (max(options.weather_cycle, 0.5) * 60.0) + 3.7;
+	// Two walks at different speeds: long spells with some wobble; each
+	// session from its own point of them (drift.glsl)
+	float t = prisma.frameTimeCounter / (max(options.weather_cycle, 0.5) * 60.0) + 3.7 + sessionSeed() * 500.0;
 	float w = 0.72 * slowWalk(t, 0.0) + 0.28 * slowWalk(t * 2.9, 5.0);
 	// Skewed towards clear and cloudy weather
 	w = pow(w, 1.15);

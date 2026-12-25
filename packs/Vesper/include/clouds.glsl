@@ -11,6 +11,7 @@
 #define VESPER_CLOUDS
 
 #include "atmosphere.glsl"
+#include "drift.glsl"
 
 #if CLOUD_QUALITY == CLOUD_QUALITY_LOW
 const int CLOUD_STEPS = 18;
@@ -55,10 +56,9 @@ CloudLayer cloudLayer(Atmos a)
 	c.cover = saturate(options.cloud_cover + a.overcast * 0.42 + a.w.storm * 0.2);
 	c.scale = options.cloud_size;
 	float t = prisma.frameTimeCounter;
-	vec2 windDir = normalize(vec2(1.0, 0.35));
-	float speed = options.cloud_speed * (1.0 + 1.5 * options.wind + a.w.storm);
-	c.wind = windDir * t * speed;
-	c.drift = vec3(windDir.x, 0.0, windDir.y) * t * speed * 1.25 + vec3(0.0, -t * 0.4, 0.0);
+	// Moved frame by frame by the wind (drift.glsl), from a place of its own each session
+	c.wind = cloudOffset();
+	c.drift = vec3(c.wind.x, 0.0, c.wind.y) * 1.25 + vec3(0.0, -t * 0.4, 0.0);
 	c.sigma = 0.055 * mix(0.8, 1.6, options.cloud_darkness);
 	return c;
 }

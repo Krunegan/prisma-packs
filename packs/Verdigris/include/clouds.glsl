@@ -17,6 +17,7 @@
 #define VERDIGRIS_CLOUDS
 
 #include "atmosphere.glsl"
+#include "drift.glsl"
 
 #if CLOUD_QUALITY == CLOUD_QUALITY_LOW
 const int CLOUD_STEPS = 18;
@@ -61,9 +62,9 @@ CloudLayer cloudLayer(Atmos a)
 	c.cover = saturate(options.cloud_cover + a.overcast * 0.3 + a.w.storm * 0.2);
 	c.scale = options.cloud_size;
 	float t = prisma.frameTimeCounter;
-	float speed = options.cloud_speed * (1.0 + 1.5 * options.wind + a.w.storm);
-	c.wind = WIND_DIR * t * speed;
-	c.drift = vec3(WIND_DIR.x, 0.0, WIND_DIR.y) * t * speed * 1.25 + vec3(0.0, -t * 0.3, 0.0);
+	// Moved frame by frame by the wind (drift.glsl), from a place of its own each session
+	c.wind = cloudOffset();
+	c.drift = vec3(c.wind.x, 0.0, c.wind.y) * 1.25 + vec3(0.0, -t * 0.3, 0.0);
 	c.sigma = 0.022 * options.cloud_density * (1.0 + 0.6 * a.w.storm);
 	return c;
 }

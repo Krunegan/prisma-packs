@@ -63,6 +63,14 @@ vec4 cloudsAt(vec2 uv)
 	return weight > 1e-4 ? sum / weight : vec4(0.0);
 }
 
+vec3 skyWithClouds(Atmos a, vec3 dir)
+{
+	vec4 c = cloudsAt(texcoord);
+	// (under a hidden sky the dome continues below the horizon)
+	vec3 behind = dir.y >= 0.0 || prisma.skyHidden ? skyColor(a, dir) : background(a, dir);
+	return behind * (1.0 - c.a) + c.rgb;
+}
+
 void main()
 {
 	vec3 color = texture(colorTex, texcoord).rgb;
@@ -74,17 +82,23 @@ void main()
 			fragColor = vec4(color, 1.0);
 			return;
 		}
-		vec3 dir = eyeDirection(texcoord);
-		vec4 c = cloudsAt(texcoord);
-		// (under a hidden sky the dome continues below the horizon)
-		vec3 behind = dir.y >= 0.0 || prisma.skyHidden ? skyColor(a, dir) : background(a, dir);
-		lin = behind * (1.0 - c.a) + c.rgb;
+		lin = skyWithClouds(a, eyeDirection(texcoord));
 		lin += toLinear(max(skyOverlay(texcoord), vec3(0.0)));
 	} else if (underwater() && waterSurface(texcoord) && depthFaceNormal(texcoord).y < -0.7) {
 		// The surface overhead (not the upright sides of a water column)
 		lin = surfaceFromBelow(a, texcoord, depth);
 	} else {
+		// Glass in front of the sky: Luanti's own sky is taken out of it
+		float through = underwater() ? 0.0 : skyThroughGlass(texcoord);
+		if (through > 0.0)
+			color = max(color - texture(skyTex, texcoord).rgb * through, vec3(0.0)) / (1.0 - through);
 		lin = lightWorld(color, texcoord, depth, a);
+		if (through > 0.0) {
+			vec3 dir = eyeDirection(texcoord);
+			vec3 sky = hazeOnReflection(a, skyWithClouds(a, dir), prisma.cameraPosition, farGlow(a, dir),
+				SKY_FOG_DIST * options.sky_haze);
+			lin = toLinear(mix(toSrgb(lin), toSrgb(sky), through));
+		}
 	}
 	fragColor = vec4(toSrgb(lin), 1.0);
 }

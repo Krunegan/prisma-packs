@@ -45,14 +45,14 @@ void main()
 		now = underwaterAlong(a, dir, dist, jitter);
 	else if (sky)
 		// Below the horizon: the horizon row's haze
-		now = fogAlong(a, farDirection(dir), SKY_FOG_DIST, true, jitter);
+		now = fogAlong(a, farDirection(dir), farGlow(a, dir), SKY_FOG_DIST, true, jitter);
 	else {
-		now = fogAlong(a, dir, dist, false, jitter);
+		now = fogAlong(a, dir, dir, dist, false, jitter);
 		// Land fading out of Luanti's fog fades into the background haze
 		float clarity = prismaLuantiFogClarity(dist);
 		if (clarity < 0.999)
-			now = mix(hidden ? vec4(background(a, dir), 0.0) : fogAlong(a, farDirection(dir), SKY_FOG_DIST, true, jitter),
-				now, clarity);
+			now = mix(hidden ? vec4(background(a, dir), 0.0) :
+				fogAlong(a, farDirection(dir), farGlow(a, dir), SKY_FOG_DIST, true, jitter), now, clarity);
 		if (hidden)
 			now.rgb += lampHaze(texcoord, dist);
 	}

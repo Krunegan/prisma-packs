@@ -9,6 +9,7 @@
 
 #if PROFILE == PROFILE_POTATO
 // Low with the costliest passes cut further
+#define MIRROR_REACH 0
 #define LAMP_PARTS 4
 #define SUN_PARTS 4
 #define DAY_PARTS 4
@@ -33,6 +34,7 @@
 #define SSR_REFINE 0
 #define CONTACT_SHADOWS 0
 #elif PROFILE == PROFILE_LOW
+#define MIRROR_REACH 1
 #define LAMP_PARTS 2
 #define SUN_PARTS 2
 #define DAY_PARTS 3
@@ -51,6 +53,7 @@
 #define SSR_REFINE 0
 #define CONTACT_SHADOWS 0
 #elif PROFILE == PROFILE_MEDIUM
+#define MIRROR_REACH 2
 #define LAMP_PARTS 2
 #define SUN_PARTS 2
 #define DAY_PARTS 3
@@ -69,6 +72,7 @@
 #define SSR_REFINE 3
 #define CONTACT_SHADOWS 0
 #elif PROFILE == PROFILE_HIGH
+#define MIRROR_REACH 3
 #define LAMP_PARTS 1
 #define SUN_PARTS 1
 #define DAY_PARTS 2
@@ -87,6 +91,7 @@
 #define SSR_REFINE 4
 #define CONTACT_SHADOWS 1
 #else
+#define MIRROR_REACH 4
 #define LAMP_PARTS 1
 #define SUN_PARTS 1
 #define DAY_PARTS 2
@@ -106,6 +111,7 @@
 #define CONTACT_SHADOWS 1
 #endif
 
+// MIRROR_REACH: how far metal and glass mirror the grid, in eighths of its width
 // LAMP_PARTS, SUN_PARTS, DAY_PARTS: frames in which each kind of light goes
 // through all of the world grid. GLASS_NODES: how far the panes of stained glass have sharp edges on
 // what the sun reaches through them

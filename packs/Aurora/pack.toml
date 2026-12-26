@@ -3,9 +3,9 @@
 # Aurora: bright, natural and vivid. Its design: docs/dev/AURORA.md in prisma-shaders.
 
 name = "Aurora"
-description = "Bright and natural: a deep blue sky with white volumetric clouds, sunbeams through the leaves, soft shadows, glowing foliage, sparkling mirror water and warm lanterns at night. With Prisma 1.1, lamps shine in their own colour, stained glass paints the floor and sunlit walls light the shade. Potato to Ultra profiles."
+description = "Bright and natural: a deep blue sky with white volumetric clouds, sunbeams through the leaves, soft shadows, glowing foliage, sparkling mirror water and warm lanterns at night. With Prisma 1.1, lamps shine in their own colour, stained glass paints the floor and sunlit walls light the shade; with Prisma 1.2, metal, gems, ice and glass mirror the world. Potato to Ultra profiles."
 author = "Flay Krunegan"
-version = "0.2.0"
+version = "0.3.0"
 api = 1
 license = "GPL-3.0-or-later AND CC-BY-4.0 AND CC0-1.0"
 
@@ -406,6 +406,16 @@ max = 1.5
 step = 0.05
 group = "Light"
 description = "Blocks in direct sunlight look matte and slightly plasticised: a soft sheen of the sun and the sky, strongest at grazing angles. The shade stays fully matte. 0 = fully matte."
+
+[options.shine]
+label = "Shiny materials"
+type = "float"
+default = 1.0
+min = 0.0
+max = 1.5
+step = 0.05
+group = "Light"
+description = "Metal, gems, ice and glass mirror what is around them, each as what it is made of. 0 = none. Not on Potato. Needs Prisma 1.2, on Windows."
 
 [options.foliage]
 label = "Leaf translucency"

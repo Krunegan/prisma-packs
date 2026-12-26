@@ -358,6 +358,19 @@ vec3 farDirection(vec3 dir)
 	return prisma.skyHidden ? dir : horizonClamp(dir);
 }
 
+// The same for the colour of the void: the glow of the sun and the moon stays
+// at the horizon, or it would run down to the feet in a strip
+vec3 farGlow(Atmos a, vec3 dir)
+{
+	vec3 far = farDirection(dir);
+	if (prisma.skyHidden || dir.y >= 0.0)
+		return far;
+	vec2 axis = a.sunDir.xz / max(length(a.sunDir.xz), 1e-4);
+	float along = clamp(dot(far.xz, axis), -1.0, 1.0) * (1.0 - smoothstep(0.0, 0.25, -dir.y));
+	vec2 flatDir = axis * along + vec2(-axis.y, axis.x) * sqrt(1.0 - along * along);
+	return vec3(flatDir.x, 0.0, flatDir.y);
+}
+
 // The background along `dir`, without the sun, moon, stars or clouds
 vec3 background(Atmos a, vec3 dir)
 {
@@ -365,7 +378,7 @@ vec3 background(Atmos a, vec3 dir)
 	// the place, not into the glow (it would show through walls)
 	if (prisma.skyHidden)
 		return placeColour() * 0.8;
-	return skyDome(a, farDirection(dir));
+	return skyDome(a, farGlow(a, dir));
 }
 
 // Stereographic map of the upper hemisphere (the sky map, maps.glsl)

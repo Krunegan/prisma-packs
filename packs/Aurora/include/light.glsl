@@ -179,6 +179,7 @@ vec3 lightWorld(vec3 color, vec2 uv, float depth, Atmos a)
 	// Shadows fade at sunrise and sunset, as the light switches body
 	// (a wall along the sun's way gets none of it, only noise)
 	vec3 sunlight = share > 0.001 ? lit * (hasNormal ? smoothstep(0.0, 0.08, dot(normal, L)) : 1.0) : vec3(1.0);
+	vec3 reached = lit;
 	lit = mix(vec3(1.0), lit, strength);
 
 	// ---- Sky: the blue of the sky above fills the shade
@@ -256,13 +257,19 @@ vec3 lightWorld(vec3 color, vec2 uv, float depth, Atmos a)
 	}
 
 	// ---- Satin finish: direct light only; not on light sources, liquids or plants
-	float sunlit = luminance(lit) * smoothstep(0.0, 0.3, share) * natural;
+	// (`reached`: a fading shadow still hides the sun)
+	float sunlit = luminance(reached) * smoothstep(0.0, 0.3, share) * natural;
 	if (options.satin > 0.0 && sunlit > 0.001 && hasNormal && !liquid && kind != PRISMA_MAT_LEAVES &&
 		kind != PRISMA_MAT_PLANTS) {
-		vec3 sun = a.directLight * satinSun(dir, normal, L) * lit * share;
+		vec3 sun = a.directLight * satinSun(dir, normal, L) * reached * share;
 		// The sky's sheen too, where the sky is seen
 		vec3 sky = satinSky(a, dir, normal) * occlusion * smoothstep(0.2, 0.9, gbufferSkyLight(uv)) * sunlit;
-		base += (sun + sky) * options.satin * receives;
+		float satin = options.satin;
+#ifdef PRISMA_SURFACES
+		if (gbufferSurface(uv) == PRISMA_SURFACE_CLOTH)
+			satin = 0.0;
+#endif
+		base += (sun + sky) * satin * receives;
 	}
 
 	// ---- Under the water: caustics where the sun reaches

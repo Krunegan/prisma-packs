@@ -191,15 +191,15 @@ GridLight gridLight(vec3 world, vec3 normal)
 /*
 	The colour of a surface (linear) without light on it. `original`: as
 	Luanti drew it, which is that times the light it put there. In the dark
-	that says little: there it is the mean colour of the node, from the grid.
+	that says little: there it is `dark`, from the grid. `mean`: of the node.
 */
-vec3 surfaceColor(vec3 original, vec3 light, vec3 mean, bool known)
+vec3 surfaceColor(vec3 original, vec3 light, vec3 mean, vec3 dark, bool known)
 {
 	vec3 seen = min(original / max(light, vec3(1e-3)), vec3(1.0));
 	float bright = luminance(light);
 	if (!known)
 		return seen * smoothstep(0.0, 0.004, bright);
-	return mix(mean, min(seen, mean * 2.0 + 0.03), smoothstep(0.0005, 0.008, bright));
+	return mix(dark, min(seen, max(mean, dark) * 2.0 + 0.03), smoothstep(0.0005, 0.008, bright));
 }
 
 vec3 surfaceColorAt(vec2 uv, vec3 world, vec3 normal, float dist, vec3 original)
@@ -208,19 +208,33 @@ vec3 surfaceColorAt(vec2 uv, vec3 world, vec3 normal, float dist, vec3 original)
 	// (a bit towards the camera: at the foot of a wall the pixel's middle may
 	// be past it, in a node that nobody sees)
 	vec3 nearer = world + (prisma.cameraPosition - world) * min(0.003, 0.05 / max(dist, 1e-3));
-	vec3 mean = worldColor(ivec3(floor(nearer - normal * 0.3 + 0.5)), kind);
+	ivec3 cell = ivec3(floor(nearer - normal * 0.3 + 0.5));
+	vec3 mean = worldColor(cell, kind);
 	for (int i = 0; i < 4 && kind == PRISMA_CELL_EMPTY && maxOf(abs(normal)) > 0.99; i++) {
 		vec3 aside = i < 2 ? normal.yzx : normal.zxy;
-		mean = worldColor(ivec3(floor(nearer - normal * 0.3 + aside * (i % 2 == 0 ? 0.2 : -0.2) + 0.5)), kind);
+		cell = ivec3(floor(nearer - normal * 0.3 + aside * (i % 2 == 0 ? 0.2 : -0.2) + 0.5));
+		mean = worldColor(cell, kind);
 	}
 	bool known = kind == PRISMA_CELL_SOLID || kind == PRISMA_CELL_SLAB;
-	vec3 own = luantiLight(uv);
-	vec3 best = surfaceColor(original, toLinear(own), mean, known);
+	vec3 own = luantiLight(uv), dark = mean;
+	float slant = max(abs(dot(normal, world - prisma.cameraPosition)) / max(dist, 1e-3), 0.05);
+	vec3 inside = 0.5 - abs(fract(world + 0.5) - 0.5) + abs(normal);
+	bool edge = known && dist < 40.0 &&
+		min(inside.x, min(inside.y, inside.z)) < dist * 2.0 * prisma.texelSize.y / slant;
+#ifdef PRISMA_SURFACES
+	// The texture itself. `texels`: how many of it are in a pixel
+	if (kind != PRISMA_CELL_EMPTY && kind != PRISMA_CELL_LIQUID && (edge || luminance(toLinear(own)) < 0.008)) {
+		known = true;
+		float texels = 32.0 * dist * prisma.texelSize.y / (prisma.projectionMatrix[1][1] * sqrt(slant));
+		vec4 texel = worldTexture(cell, normal, nearer, log2(max(texels, 1.0)));
+		if (texel.a > 0.5)
+			dark = texel.rgb;
+	}
+#endif
+	vec3 best = surfaceColor(original, toLinear(own), mean, dark, known);
 	// On the edge of a node the pixel may have the light of the next one, or
 	// half of each (antialiasing): that which gives the likeliest colour
-	vec3 edge = 0.5 - abs(fract(world + 0.5) - 0.5) + abs(normal);
-	float slant = max(abs(dot(normal, world - prisma.cameraPosition)) / max(dist, 1e-3), 0.05);
-	if (known && dist < 40.0 && min(edge.x, min(edge.y, edge.z)) < dist * 2.0 * prisma.texelSize.y / slant) {
+	if (edge) {
 		bool differs = false;
 		for (int i = 0; i < 4; i++) {
 			vec2 side = vec2(i < 2 ? i * 2 - 1 : 0, i < 2 ? 0 : i * 2 - 5) * prisma.texelSize;
@@ -229,14 +243,14 @@ vec3 surfaceColorAt(vec2 uv, vec3 world, vec3 normal, float dist, vec3 original)
 				continue;
 			differs = true;
 			for (int k = 0; k < 2; k++) {
-				vec3 other = surfaceColor(original, toLinear(k == 0 ? next : (next + own) * 0.5), mean, known);
-				if (distance(other, mean) < distance(best, mean))
+				vec3 other = surfaceColor(original, toLinear(k == 0 ? next : (next + own) * 0.5), mean, dark, known);
+				if (distance(other, dark) < distance(best, dark))
 					best = other;
 			}
 		}
 		if (differs) {
 			float free = mix(0.15, 0.03, smoothstep(8.0, 24.0, dist));
-			best = clamp(best, mean * (1.0 - free), mean * (1.0 + free));
+			best = clamp(best, dark * (1.0 - free), dark * (1.0 + free));
 		}
 	}
 	return best;

@@ -2,10 +2,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /*
 	Water seen from above: the bottom bent by the waves, tinted teal; the
-	reflection with Fresnel; a sharp GGX sun glint.
+	reflection with Fresnel; a sharp GGX sun glint. Also the reflections of
+	metal, gems, ice and glass (shine.glsl).
 */
+#if 0
+#prisma group 1 1 1 /* Prisma 1.0 has no world grid: there this comment goes on
+#endif
+#define AURORA_GRID
+#if 0
+*/
+#endif
 #include "light.glsl"
 #include "water.glsl"
+#include "shine.glsl"
 
 // GGX highlight of the sun on a surface of roughness `alpha`
 vec3 glint(Atmos a, vec3 n, vec3 v, float alpha, float F0, vec3 player, vec3 world)
@@ -49,7 +58,13 @@ void main()
 	float depth = texture(depthTex, texcoord).r;
 	// Seen from inside water, its upright and sloped faces mirror nothing
 	bool fromInside = inLiquidNode() && !isSky(depth) && waterFace(texcoord).y < 0.7;
-	if (isSky(depth) || underwater() || fromInside || !waterSurface(texcoord)) {
+	bool water = waterSurface(texcoord);
+#ifdef AURORA_SHINES
+	bool shines = options.shine > 0.0;
+#else
+	const bool shines = false;
+#endif
+	if (isSky(depth) || underwater() || fromInside || !(water || shines)) {
 		fragColor = vec4(color, 1.0);
 		return;
 	}
@@ -65,6 +80,13 @@ void main()
 	}
 
 	Atmos a = atmosState();
+#ifdef AURORA_SHINES
+	if (!water) {
+		vec3 lit = toLinear(color);
+		fragColor = vec4(toSrgb(mix(lit, shine(a, lit, texcoord, view, v, dist), clarity)), 1.0);
+		return;
+	}
+#endif
 	vec3 n = waterSurfaceNormal(texcoord, world, dist);
 	// Refraction: the bottom shifted by the waves (only onto water)
 	vec2 shift = (n - waterFace(texcoord)).xz * 0.05 / (1.0 + dist * 0.12);

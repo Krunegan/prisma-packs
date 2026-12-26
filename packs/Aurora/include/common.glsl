@@ -186,6 +186,17 @@ bool waterSurface(vec2 uv)
 	return gbufferLiquid(uv) || (gbufferMaterial(uv) == PRISMA_MAT_LIQUID_OPAQUE && !glowingLiquid(uv));
 }
 
+// How much of the sky shows through the glass that is at `uv` (Prisma 1.2)
+float skyThroughGlass(vec2 uv)
+{
+#ifdef PRISMA_SURFACES
+	float sky = gbufferSky(uv);
+	return sky < 0.99 && !gbufferLiquid(uv) ? sky : 0.0;
+#else
+	return 0.0;
+#endif
+}
+
 // Luanti says the camera is inside a liquid node
 bool inLiquidNode()
 {

@@ -143,6 +143,7 @@ float airSkyVisibility(vec3 player)
 
 /*
 	rgb = light the air adds, a = transmittance. `dist`: to the scene, or SKY_FOG_DIST.
+	`glow`: `dir`, or farGlow() for the void.
 */
 // Under a hidden sky: warm air in front of lamp-lit surfaces (G-buffer block light)
 const vec3 LAMP_HAZE = vec3(1.00, 0.60, 0.30);
@@ -154,10 +155,10 @@ vec3 lampHaze(vec2 uv, float dist)
 	return warm * lamp * lamp * (1.0 - exp(-dist / 40.0)) * 0.05 * options.torch_brightness;
 }
 
-vec4 fogAlong(Atmos a, vec3 dir, float dist, bool sky, float jitter)
+vec4 fogAlong(Atmos a, vec3 dir, vec3 glow, float dist, bool sky, float jitter)
 {
 	FogParams f = fogParams(a);
-	FogLight l = fogLight(a, dir);
+	FogLight l = fogLight(a, glow);
 	vec3 cam = prisma.cameraPosition;
 	vec3 L = a.lightDir;
 	// The sky (and land past Luanti's fog) gets the horizon haze

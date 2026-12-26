@@ -13,7 +13,8 @@ bool seesSky()
 	vec2 px = prisma.texelSize * 2.0;
 	for (int x = -1; x <= 1; x++)
 		for (int y = -1; y <= 1; y++) {
-			if (isSky(texture(depthTex, texcoord + vec2(float(x), float(y)) * px).r))
+			vec2 at = texcoord + vec2(float(x), float(y)) * px;
+			if (isSky(texture(depthTex, at).r) || skyThroughGlass(at) > 0.0)
 				return true;
 		}
 	return false;

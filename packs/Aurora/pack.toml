@@ -3,15 +3,18 @@
 # Aurora: bright, natural and vivid. Its design: docs/dev/AURORA.md in prisma-shaders.
 
 name = "Aurora"
-description = "Bright and natural: a deep blue sky with white volumetric clouds, sunbeams through the leaves, soft shadows, glowing foliage, sparkling mirror water and warm lanterns at night. With Prisma 1.1, lamps shine in their own colour, stained glass paints the floor and sunlit walls light the shade; with Prisma 1.2, metal, gems, ice and glass mirror the world. Potato to Ultra profiles."
+description = "Bright and natural: a deep blue sky with white volumetric clouds, sunbeams through the leaves, soft shadows, glowing foliage, sparkling mirror water and warm lanterns at night. With Prisma 1.1, lamps shine in their own colour, stained glass paints the floor and sunlit walls light the shade; with Prisma 1.2, metal, gems, ice and glass mirror the world; with Prisma 1.3, water is clear and deep, and bricks, boards and cobbles have relief. Potato to Ultra profiles."
 author = "Flay Krunegan"
-version = "0.3.0"
+version = "0.4.0"
 api = 1
 license = "GPL-3.0-or-later AND CC-BY-4.0 AND CC0-1.0"
 
 # Prisma's shadows, G-buffer and overhead map; Luanti's own clouds,
 # post-processing and underwater tint are hidden.
 gbuffer = true
+# Colours without light, and glass and water apart (Prisma 1.3)
+gbuffer_layers = true
+gbuffer_relief = "relief"
 # Potato keeps the G-buffer to 64 nodes (the profile's numbers; 0 = all)
 gbuffer_distance = "profile"
 hide = ["clouds", "shadows", "bloom", "volumetric_light", "exposure", "tonemapping", "underwater"]
@@ -48,6 +51,19 @@ distance = 96
 [world]
 width = ["profile", 64, 96, 128, 160, 192]
 height = ["profile", 64, 64, 64, 96, 96]
+# The option has the last word, but for its 0 (Prisma 1.3)
+width_override = ["light_distance", 0, 64, 96, 128, 160, 192, 256]
+height_override = ["light_distance", 0, 64, 64, 96, 96, 96, 96]
+
+# The shadows of players and creatures from the lamps (Prisma 1.3)
+[lamp_shadows]
+count = "lamp_shadows"
+
+# What still water reflects, also off screen (Prisma 1.3)
+[water_mirror]
+scale = ["profile", 0, 0.35, 0.5, 0.75, 1.0]
+distance = ["profile", 0, 128, 0, 0, 0]
+plants_distance = ["profile", 0, 32, 96, 0, 0]
 
 # ---- Buffers (see passes/) -------------------------------------------------
 
@@ -151,6 +167,23 @@ type = "bool"
 default = true
 group = "Modules"
 description = "Lamps shine in the colour of their texture, stained glass dyes the sun and the lamps, and sunlit walls light the shade. Its strength is under Light. Off: faster, and Aurora's plainer light. Needs Prisma 1.1."
+
+[options.light_distance]
+label = "Coloured light distance"
+type = "choice"
+values = ["auto", "15", "31", "47", "63", "79", "111"]
+default = "auto"
+group = "Modules"
+description = "How many nodes away from the camera the lamps begin to show their own colour. Farther than that they shine warm, as in Luanti. Auto: as the profile says (Medium: 47). The farther, the slower, and the more video memory it takes. Needs Prisma 1.3 and Coloured light."
+
+[options.lamp_shadows]
+label = "Lamp shadows"
+type = "choice"
+values = ["off", "few", "many"]
+numbers = [0, 8, 16]
+default = "few"
+group = "Modules"
+description = "Players and creatures cast shadows from torches and lamps, each lamp its own. Few: the 8 that show the most at once; many: 16. Needs Prisma 1.3 and Coloured light."
 
 [options.ao]
 label = "Ambient occlusion"
@@ -417,6 +450,16 @@ step = 0.05
 group = "Light"
 description = "Metal, gems, ice and glass mirror what is around them, each as what it is made of. 0 = none. Not on Potato. Needs Prisma 1.2, on Windows."
 
+[options.relief]
+label = "Relief"
+type = "float"
+default = 1.0
+min = 0.0
+max = 1.5
+step = 0.05
+group = "Light"
+description = "The joints of bricks, boards and cobbles sink and their edges catch the light, worked out from the textures. 0 = flat. Needs Prisma 1.3."
+
 [options.foliage]
 label = "Leaf translucency"
 type = "float"
@@ -485,7 +528,7 @@ min = 0.0
 max = 1.0
 step = 0.05
 group = "Water"
-description = "Turns Luanti's blue water towards a deep, clear teal."
+description = "How much colour water has. Low: clear, the bottom shows; high: a deep teal. With Prisma 1.3 it grows with the depth."
 
 [options.water_waves]
 label = "Waves"

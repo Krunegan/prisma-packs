@@ -110,7 +110,7 @@ float contactShadow(vec3 view, vec3 L, float jitter)
 		vec2 uv = viewToUv(p);
 		if (!onScreenUv(uv))
 			return 1.0;
-		float d = texture(depthTex, uv).r;
+		float d = solidDepth(uv);
 		if (isSky(d))
 			continue;
 		float sceneZ = viewPosition(uv, d).z;

@@ -16,6 +16,41 @@
 #define AURORA_NODES
 
 const float UNDYED = 64.0;
+// How far the lamps' light gets (REACH in spread.glsl)
+const float LAMP_REACH = 8.0;
+
+// With a bigger grid than the profile's (Coloured light distance), light far
+// from the camera is worked out this many times less often
+int farParts()
+{
+	vec3 size = prisma.worldSize;
+	return int(clamp(ceil(size.x * size.y * size.z / float(GRID_NODES) * 0.5 - 0.01), 1.0, 6.0));
+}
+
+int partsAt(ivec3 texel, int parts)
+{
+	int slower = farParts();
+	if (slower == 1)
+		return parts;
+	vec3 away = abs(vec3(worldCellOf(texel)) - prisma.cameraPosition);
+	return max(max(away.x, away.z), away.y * 1.7) > 40.0 ? parts * slower : parts;
+}
+
+// What a node with this colour and level gives off
+vec3 emitted(vec4 stored)
+{
+	float level = stored.a * 15.0;
+	if (level < 0.5)
+		return vec3(0.0);
+	vec3 color = stored.rgb * stored.rgb;
+	color /= max(maxOf(color), 1e-3);
+	color = max(mix(vec3(luminance(color)), color, 1.35), 0.0);
+	// Yellow lamps are flames and bulbs: warm, not lemon
+	float yellow = saturate(min(color.r, color.g) - color.b);
+	color *= vec3(1.0, 1.0 - 0.45 * yellow * min(options.torch_warmth, 1.5), 1.0);
+	color = max(mix(mix(vec3(1.0), TORCH, options.torch_warmth), color, options.lamp_color), 0.0);
+	return color * (4.5 * pow(level / 14.0, 2.0));
+}
 
 // The dye of glass of this colour (linear). `ray`: straight through. Light
 // that spreads goes in and out of the glass several times, and gets as much

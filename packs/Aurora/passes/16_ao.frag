@@ -24,7 +24,7 @@ float horizonCos(vec3 P, vec3 V, vec2 uv, vec2 stepUv, float radius, float jitte
 		vec2 q = pixelMiddle(uv + stepUv * s);
 		if (!onScreenUv(q))
 			break;
-		float d = texture(depthTex, q).r;
+		float d = solidDepth(q);
 		if (isSky(d))
 			continue;
 		vec3 delta = viewPosition(q, d) - P;
@@ -42,7 +42,7 @@ float horizonCos(vec3 P, vec3 V, vec2 uv, vec2 stepUv, float radius, float jitte
 void main()
 {
 	vec2 here = pixelMiddle(texcoord);
-	float depth = texture(depthTex, here).r;
+	float depth = solidDepth(here);
 #if AO_SLICES == 0
 	fragColor = vec4(1.0, 1e4, 0.0, 1.0);
 	return;

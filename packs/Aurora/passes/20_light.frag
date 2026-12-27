@@ -71,34 +71,85 @@ vec3 skyWithClouds(Atmos a, vec3 dir)
 	return behind * (1.0 - c.a) + c.rgb;
 }
 
+#ifdef AURORA_LAYERS
+// Glass over what is `behind` it (linear), which Luanti drew as `luanti` (sRGB)
+vec3 glassOver(Atmos a, vec3 behind, vec3 luanti, vec3 color, vec3 player, vec4 glass)
+{
+	float dist = length(player);
+	vec3 normal = depthFaceNormal(texcoord);
+	vec2 banks = gbufferGlassLight(texcoord);
+	GridLight grid = gridLight(player + prisma.cameraPosition, normal);
+	vec3 lit = toLinear(glass.rgb / glass.a) * layerLight(a, player, normal, banks, grid);
+	vec3 seen = toSrgb(behind) * (1.0 - glass.a) + toSrgb(lit) * glass.a;
+	// What Luanti drew over it: cracks, the box of the selected node
+	float clarity = prismaLuantiFogClarity(dist);
+	float share = banks.x > 0.0 ? 1.0 - min(banks.y / banks.x, 1.0) : 0.0;
+	luanti = luanti * (1.0 - glass.a) + glass.rgb * luantiLight(banks.x, banks.y, share);
+	vec3 over = color - mix(prismaLuantiFogTint(prisma.fogColor, clarity), luanti, clarity);
+	seen += over * smoothstep(0.08, 0.16, maxOf(abs(over))) * clarity;
+	return mix(background(a, player / max(dist, 1e-4)), toLinear(max(seen, vec3(0.0))), clarity);
+}
+#endif
+
+/*
+	Glass and water: what is behind is lit where it is, and then what they
+	are is laid over it. Of water only the bottom: 30_water.frag bends it and
+	adds the rest. Before Prisma 1.3 only the sky is known behind glass.
+*/
 void main()
 {
 	vec3 color = texture(colorTex, texcoord).rgb;
 	float depth = texture(depthTex, texcoord).r;
 	Atmos a = atmosState();
-	vec3 lin;
-	if (isSky(depth)) {
-		if (underwater()) {
-			fragColor = vec4(color, 1.0);
-			return;
-		}
-		lin = skyWithClouds(a, eyeDirection(texcoord));
-		lin += toLinear(max(skyOverlay(texcoord), vec3(0.0)));
-	} else if (underwater() && waterSurface(texcoord) && depthFaceNormal(texcoord).y < -0.7) {
-		// The surface overhead (not the upright sides of a water column)
-		lin = surfaceFromBelow(a, texcoord, depth);
-	} else {
-		// Glass in front of the sky: Luanti's own sky is taken out of it
-		float through = underwater() ? 0.0 : skyThroughGlass(texcoord);
-		if (through > 0.0)
-			color = max(color - texture(skyTex, texcoord).rgb * through, vec3(0.0)) / (1.0 - through);
-		lin = lightWorld(color, texcoord, depth, a);
-		if (through > 0.0) {
-			vec3 dir = eyeDirection(texcoord);
-			vec3 sky = hazeOnReflection(a, skyWithClouds(a, dir), prisma.cameraPosition, farGlow(a, dir),
-				SKY_FOG_DIST * options.sky_haze);
-			lin = toLinear(mix(toSrgb(lin), toSrgb(sky), through));
-		}
+	if (isSky(depth) && underwater()) {
+		fragColor = vec4(color, 1.0);
+		return;
 	}
+	if (!isSky(depth) && underwater() && waterSurface(texcoord) && depthFaceNormal(texcoord).y < -0.7) {
+		// The surface overhead (not the upright sides of a water column)
+		fragColor = vec4(toSrgb(surfaceFromBelow(a, texcoord, depth)), 1.0);
+		return;
+	}
+
+	// What is solid: its colour as Luanti drew it, and where it is
+	vec3 solid = color, player = playerPosition(texcoord, depth);
+	float solidAt = depth, through = 0.0;
+	vec4 glass = isSky(depth) ? vec4(0.0) : glassAt(texcoord);
+	bool layer = glass.a > 0.0, sky = isSky(depth);
+#ifdef AURORA_LAYERS
+	bool water = layer && gbufferLiquid(texcoord) && !underwater();
+	if (layer) {
+		solidAt = texture(gbufferDepthTex, texcoord).r;
+		sky = !gbufferCovered(texcoord);
+		solid = sky ? texture(skyTex, texcoord).rgb : gbufferAlbedo(texcoord) * luantiLight(texcoord);
+		if (water)
+			waterLevel = player.y + prisma.cameraPosition.y;
+	}
+#else
+	if (!sky && !underwater())
+		through = skyThroughGlass(texcoord);
+	if (through > 0.0)
+		solid = max(color - texture(skyTex, texcoord).rgb * through, vec3(0.0)) / (1.0 - through);
+#endif
+
+	vec3 lin = vec3(0.0), open = vec3(0.0);
+	if (sky || through > 0.0) {
+		vec3 dir = eyeDirection(texcoord);
+		open = skyWithClouds(a, dir);
+		if (layer || through > 0.0)
+			open = hazeOnReflection(a, open, prisma.cameraPosition, farGlow(a, dir), SKY_FOG_DIST * options.sky_haze);
+		else
+			open += toLinear(max(skyOverlay(texcoord), vec3(0.0)));
+	}
+	if (sky)
+		lin = open;
+	else
+		lin = lightWorld(solid, texcoord, solidAt, a, layer);
+	if (through > 0.0)
+		lin = toLinear(mix(toSrgb(lin), toSrgb(open), through));
+#ifdef AURORA_LAYERS
+	if (layer && !water)
+		lin = glassOver(a, lin, solid, color, player, glass);
+#endif
 	fragColor = vec4(toSrgb(lin), 1.0);
 }

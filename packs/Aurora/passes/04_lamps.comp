@@ -20,24 +20,8 @@ layout(local_size_x = 4, local_size_y = 4, local_size_z = 4) in;
 
 #define FIELD lampField
 #define PARTS LAMP_PARTS
-const float REACH = 8.0;
+#define REACH LAMP_REACH
 #include "spread.glsl"
-
-// What a node with this colour and level gives off
-vec3 emitted(vec4 stored)
-{
-	float level = stored.a * 15.0;
-	if (level < 0.5)
-		return vec3(0.0);
-	vec3 color = stored.rgb * stored.rgb;
-	color /= max(maxOf(color), 1e-3);
-	color = max(mix(vec3(luminance(color)), color, 1.35), 0.0);
-	// Yellow lamps are flames and bulbs: warm, not lemon
-	float yellow = saturate(min(color.r, color.g) - color.b);
-	color *= vec3(1.0, 1.0 - 0.45 * yellow * min(options.torch_warmth, 1.5), 1.0);
-	color = max(mix(mix(vec3(1.0), TORCH, options.torch_warmth), color, options.lamp_color), 0.0);
-	return color * (4.5 * pow(level / 14.0, 2.0));
-}
 
 void begin(ivec3 texel)
 {

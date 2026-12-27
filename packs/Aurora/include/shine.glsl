@@ -65,7 +65,7 @@ vec3 gridReflection(Atmos a, vec3 from, vec3 dir, float far, vec3 none)
 	float gone = 0.0;
 	// Texels of a node's texture in a pixel, for each node of distance
 	float grain = 32.0 * prisma.texelSize.y / prisma.projectionMatrix[1][1];
-	int most = int(prisma.worldSize.x) * MIRROR_REACH / 8;
+	int most = min(MIRROR_REACH, int(prisma.worldSize.x));
 	for (int i = 0; i < most; i++) {
 		float before = gone;
 		gone = min(next.x, min(next.y, next.z));
@@ -111,7 +111,7 @@ vec3 gridReflection(Atmos a, vec3 from, vec3 dir, float far, vec3 none)
 vec3 shine(Atmos a, vec3 lit, vec2 uv, vec3 view, vec3 v, float dist)
 {
 	vec3 world = v * dist + prisma.cameraPosition;
-	float use = options.shine * worldFade(world) * gridReady();
+	float use = options.shine * worldFade(world) * gridReady(world);
 	if (use <= 0.0)
 		return lit;
 	int surface = gbufferSurface(uv);
@@ -121,6 +121,13 @@ vec3 shine(Atmos a, vec3 lit, vec2 uv, vec3 view, vec3 v, float dist)
 	ivec3 cell = worldCellAt(v * (dist + 0.02));
 	vec3 own = worldColor(cell, kind);
 	bool pane = kind == PRISMA_CELL_TRANSLUCENT && worldSurface(cell) != surface;
+#ifdef AURORA_LAYERS
+	if (gbufferGlass(uv).a > 0.0) {
+		surface = gbufferGlassSurface(uv);
+		n = depthFaceNormal(uv);
+		pane = true;
+	} else
+#endif
 	if (pane) {
 		surface = worldSurface(cell);
 		n = depthFaceNormal(uv);

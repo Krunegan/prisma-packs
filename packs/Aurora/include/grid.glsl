@@ -34,14 +34,18 @@ float faceShade(vec3 normal)
 }
 
 // The light Luanti put on a surface (sRGB), as its nodes_shader does
-vec3 luantiLight(vec2 uv)
+vec3 luantiLight(float sky, float block, float share)
 {
-	float share = gbufferSunlight(uv);
-	float level = share > 0.002 ? gbufferSkyLight(uv) : gbufferBlockLight(uv);
+	float level = share > 0.002 ? sky : block;
 	vec3 c = level * mix(vec3(1.04), prisma.dayLight, share);
 	float mean = (c.r + c.g + c.b) / 3.0;
 	c.b += max(0.0, 0.021 - abs(0.2 * mean - 0.021) + 0.07 * mean);
 	return min(c, vec3(1.0));
+}
+
+vec3 luantiLight(vec2 uv)
+{
+	return luantiLight(gbufferSkyLight(uv), gbufferBlockLight(uv), gbufferSunlight(uv));
 }
 
 // Luanti's light at a pixel, of the sky or of lamps, without its shading of
@@ -100,9 +104,11 @@ vec3 withSky(vec3 sky, vec3 lamps)
 #include "nodes.glsl"
 
 // 0 while the light is still on its way, just after the world appears
-float gridReady()
+float gridReady(vec3 world)
 {
-	return smoothstep(40.0, 65.0, prisma.worldAge);
+	vec3 away = abs(world - prisma.cameraPosition);
+	float far = smoothstep(32.0, 40.0, max(max(away.x, away.z), away.y * 1.7));
+	return smoothstep(40.0, 65.0, prisma.worldAge / mix(1.0, float(farParts()), far));
 }
 
 // A colour of about the same brightness for the eye as white. Pure blue has
@@ -162,12 +168,38 @@ void fieldsAt(vec3 world, vec3 normal, out vec4 lamps, out vec4 day)
 	day.a = max(day.a - 1.0, 0.0) / UNDYED;
 }
 
+#ifdef PRISMA_LAMP_SHADOWS
+// What players and creatures leave of the lamps' light at a place: each hides
+// that of one lamp, and the others' colours stay
+vec3 pastEntities(vec3 world, vec3 normal)
+{
+	vec4 field = worldSample(lampField, world + normal * 0.6);
+	vec3 lamps = field.rgb / max(min(field.a, 1.0), 0.05);
+	vec3 left = vec3(1.0), player = world - prisma.cameraPosition;
+	for (int i = 0; i < prisma.lampShadowCount; i++) {
+		float hidden = lampShadow(i, player, 0.18);
+		if (hidden < 0.004)
+			continue;
+		vec3 to = prisma.lampShadowPosition[i] - player;
+		float far = length(to);
+		if (dot(normal, normal) > 0.5)
+			hidden *= smoothstep(0.0, 0.2, dot(normal, to) / far);
+		ivec3 lamp = ivec3(floor(prisma.lampShadowPosition[i] + prisma.cameraPosition + 0.5));
+		vec3 own = emitted(texelFetch(worldLightTex, worldTexel(lamp), 0)) * (0.8 * exp(-far / LAMP_REACH) / max(far, 0.7));
+		// Where much less gets than that, a wall hides the lamp
+		float seen = smoothstep(0.1, 0.4, luminance(lamps) / max(luminance(own), 1e-5));
+		left -= min(own / max(lamps, vec3(1e-5)), vec3(1.0)) * (hidden * seen * 0.82);
+	}
+	return max(left, vec3(0.1));
+}
+#endif
+
 GridLight gridLight(vec3 world, vec3 normal)
 {
 	GridLight g = NO_GRID_LIGHT;
 	if (!options.colored_light)
 		return g;
-	g.use = worldFade(world) * gridReady();
+	g.use = worldFade(world) * gridReady(world);
 	if (g.use <= 0.0)
 		return g;
 	vec4 lamps, day;
@@ -188,6 +220,22 @@ GridLight gridLight(vec3 world, vec3 normal)
 	return g;
 }
 
+// Where most of the lamps' light on a face comes from
+vec3 lampsFrom(vec3 world, vec3 normal)
+{
+	vec3 at = world + normal * 0.7, u = normal.yzx, v = normal.zxy;
+	vec4 own = worldSample(lampField, at);
+	float here = luminance(own.rgb) / max(min(own.a, 1.0), 0.05);
+	float level[4];
+	for (int i = 0; i < 4; i++) {
+		vec4 s = worldSample(lampField, at + (i < 2 ? u : v) * (i % 2 == 0 ? 1.0 : -1.0));
+		float air = min(s.a, 1.0);
+		level[i] = air > 0.2 ? luminance(s.rgb) / air : here;
+	}
+	vec2 way = vec2(level[0] - level[1], level[2] - level[3]) / (level[0] + level[1] + level[2] + level[3] + 1e-4);
+	return normalize(normal * 0.35 + (u * way.x + v * way.y) * 2.0);
+}
+
 /*
 	The colour of a surface (linear) without light on it. `original`: as
 	Luanti drew it, which is that times the light it put there. In the dark
@@ -201,6 +249,58 @@ vec3 surfaceColor(vec3 original, vec3 light, vec3 mean, vec3 dark, bool known)
 		return seen * smoothstep(0.0, 0.004, bright);
 	return mix(dark, min(seen, max(mean, dark) * 2.0 + 0.03), smoothstep(0.0005, 0.008, bright));
 }
+
+#ifdef AURORA_LAYERS
+/*
+	The surface's own colour, if that times Luanti's light is what is seen:
+	else something is drawn over it (cracks, a box around the node). On an
+	edge it is part of the next surface's (antialiasing).
+*/
+bool cleanColor(vec2 uv, float dist, vec3 original, out vec3 clean)
+{
+	clean = gbufferAlbedo(uv);
+	if (!gbufferCovered(uv))
+		return false;
+	vec3 seen = toSrgb(original), own = clean * luantiLight(uv);
+	float free = 0.025 + 0.0008 * dist;
+	if (maxOf(abs(seen - own)) < free)
+		return true;
+	vec3 mixed = clean;
+	float best = free;
+	for (int i = 0; i < 4; i++) {
+		vec2 at = uv + vec2(i < 2 ? i * 2 - 1 : 0, i < 2 ? 0 : i * 2 - 5) * prisma.texelSize;
+		vec3 beside = gbufferAlbedo(at), way = beside * luantiLight(at) - own;
+		float part = clamp(dot(seen - own, way) / max(dot(way, way), 1e-5), 0.0, 1.0);
+		float left = maxOf(abs(own + way * part - seen));
+		if (left < best) {
+			best = left;
+			mixed = mix(clean, beside, part);
+		}
+	}
+	clean = mixed;
+	return best < free;
+}
+
+vec3 surfaceColorAt(vec2 uv, vec3 world, vec3 normal, float dist, vec3 original)
+{
+	vec3 clean;
+	bool sure = cleanColor(uv, dist, original, clean);
+	clean = toLinear(clean);
+	// In the dark the dye of grass is not in Luanti's light: from the grid
+	float dyed = 1.0 - gbufferTintKnown(uv);
+	if (dyed > 0.0) {
+		int kind;
+		vec3 mean = worldColor(ivec3(floor(world - normal * 0.3 + 0.5)), kind);
+		float most = maxOf(clean), grey = 1.0 - saturate((most - min(clean.r, min(clean.g, clean.b))) / max(most, 1e-3) * 4.0);
+		if (kind != PRISMA_CELL_EMPTY)
+			clean *= mix(vec3(1.0), mean / max(maxOf(mean), 1e-3), dyed * grey);
+	}
+	if (sure)
+		return clean;
+	vec3 light = toLinear(luantiLight(uv));
+	return mix(clean, min(original / max(light, vec3(1e-3)), clean * 2.0 + 0.03), smoothstep(0.0005, 0.008, luminance(light)));
+}
+#else
 
 vec3 surfaceColorAt(vec2 uv, vec3 world, vec3 normal, float dist, vec3 original)
 {
@@ -255,6 +355,7 @@ vec3 surfaceColorAt(vec2 uv, vec3 world, vec3 normal, float dist, vec3 original)
 	}
 	return best;
 }
+#endif
 
 /*
 	The dye of the glass between a place and the sun. `faces`: how much the
@@ -266,7 +367,7 @@ vec3 sunDye(vec3 world, float faces)
 {
 	if (!options.colored_light || !prisma.sunAvailable)
 		return vec3(1.0);
-	float use = worldFade(world) * gridReady();
+	float use = worldFade(world) * gridReady(world);
 	if (use <= 0.0)
 		return vec3(1.0);
 	vec3 L = prisma.lightDirection;
@@ -303,7 +404,7 @@ vec4 airDye(vec3 world)
 {
 	if (!options.colored_light || !prisma.sunAvailable)
 		return vec4(1.0);
-	float use = worldFade(world) * gridReady();
+	float use = worldFade(world) * gridReady(world);
 	vec4 around = use > 0.0 ? worldSample(sunField, world) : vec4(0.0);
 	return vec4(around.a > 1e-4 ? mix(vec3(1.0), around.rgb / around.a, use) : vec3(1.0), min(around.a * 1.3, 1.0));
 }
@@ -313,7 +414,7 @@ float airIndoors(vec3 world)
 {
 	if (!options.colored_light)
 		return 0.0;
-	float use = worldFade(world) * gridReady();
+	float use = worldFade(world) * gridReady(world);
 	if (use <= 0.0)
 		return 0.0;
 	float sky = max(worldSample(dayField, world).a - 1.0, 0.0) / UNDYED;
@@ -322,6 +423,7 @@ float airIndoors(vec3 world)
 
 #else
 GridLight gridLight(vec3 world, vec3 normal) { return NO_GRID_LIGHT; }
+vec3 lampsFrom(vec3 world, vec3 normal) { return normal; }
 vec3 surfaceColorAt(vec2 uv, vec3 world, vec3 normal, float dist, vec3 original) { return vec3(0.0); }
 vec3 sunDye(vec3 world, float faces) { return vec3(1.0); }
 vec4 airDye(vec3 world) { return vec4(1.0); }

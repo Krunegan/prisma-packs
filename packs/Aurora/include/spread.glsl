@@ -55,9 +55,10 @@ void main()
 	ivec3 origin = ivec3(prisma.worldOrigin), before = ivec3(prisma.prevWorldOrigin);
 	bool moved = origin != before;
 	// A part of the grid each frame, unless something has to be cleared
-	if (!moved && ((texel.z >> 2) + prisma.frameCounter) % PARTS != 0)
+	int parts = partsAt(texel, PARTS);
+	if (!moved && ((texel.z >> 2) + prisma.frameCounter) % parts != 0)
 		return;
-	int turn = (texel.y + texel.z + prisma.frameCounter / PARTS) & 1;
+	int turn = (texel.y + texel.z + prisma.frameCounter / parts) & 1;
 	ivec3 other = texel + ivec3(1 - turn, 0, 0);
 	texel.x += turn;
 

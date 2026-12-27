@@ -57,9 +57,10 @@ void main()
 		}
 
 	bool jumped = stateAt(SUN_TEXEL).a < 8.0 && prisma.worldAge > 200.0;
-	if (!jumped && prisma.worldAge > 200.0 && ((first.z >> 2) + prisma.frameCounter) % SUN_PARTS != 0)
+	int parts = partsAt(first, prisma.worldAge > 200.0 ? SUN_PARTS : 1);
+	if (!jumped && ((first.z >> 2) + prisma.frameCounter) % parts != 0)
 		return;
-	int turn = (prisma.frameCounter / (prisma.worldAge > 200.0 ? SUN_PARTS : 1) * 13 + first.x * 3 + first.y * 5 + first.z * 11) & 63;
+	int turn = (prisma.frameCounter / parts * 13 + first.x * 3 + first.y * 5 + first.z * 11) & 63;
 	int many = jumped ? 8 : 1;
 	for (int k = 0; k < many; k++) {
 		int n = many > 1 ? (prisma.frameCounter & 7) * 8 + k : turn;

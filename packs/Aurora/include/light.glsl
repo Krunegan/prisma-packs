@@ -110,10 +110,62 @@ vec3 satinSky(Atmos a, vec3 v, vec3 n)
 	return sky * (satinFresnel(max(dot(n, -v), 0.0)) - 0.04) * 0.3;
 }
 
+// ---- Relief ---------------------------------------------------------------------------
+
+struct Relief {
+	vec3 normal;
+	float open; // less in the hollows
+};
+
+// How deep the relief of what is at `uv` is: a crack in rock, a wave in sand
+float reliefDepth(vec2 uv)
+{
+#ifdef AURORA_LAYERS
+	switch (gbufferSurface(uv)) {
+	case PRISMA_SURFACE_STONE: return 1.0;
+	case PRISMA_SURFACE_WOOD: return 0.8;
+	case PRISMA_SURFACE_METAL: return 0.6;
+	case PRISMA_SURFACE_GEM: return 0.5;
+	case PRISMA_SURFACE_EARTH: return 0.45;
+	case PRISMA_SURFACE_CLOTH: return 0.5;
+	case PRISMA_SURFACE_SAND:
+	case PRISMA_SURFACE_SNOW: return 0.6;
+	case PRISMA_SURFACE_GRASS: return 0.4;
+	case PRISMA_SURFACE_ICE:
+	case PRISMA_SURFACE_FOLIAGE: return 0.3;
+	case PRISMA_SURFACE_GLASS: return 0.0;
+	}
+	return 0.7;
+#else
+	return 0.0;
+#endif
+}
+
+Relief reliefAt(vec2 uv, vec3 normal)
+{
+#ifdef AURORA_LAYERS
+	if (options.relief > 0.0 && dot(normal, normal) > 0.5) {
+		float deep = reliefDepth(uv) * options.relief;
+		return Relief(normalize(mix(normal, gbufferReliefNormal(uv), deep)), clamp(mix(1.0, gbufferReliefOpen(uv), deep), 0.0, 1.0));
+	}
+#endif
+	return Relief(normal, 1.0);
+}
+
+// The light that comes from `from`, against that on a flat face
+float reliefShade(vec3 normal, vec3 tilted, vec3 from)
+{
+	return clamp((dot(tilted, from) + 0.3) / (max(dot(normal, from), 0.0) + 0.3), 0.15, 1.9);
+}
+
 // ---- The light ------------------------------------------------------------------------
 
-// Lights a pixel of the world: sRGB in (Luanti's colour), linear out
-vec3 lightWorld(vec3 color, vec2 uv, float depth, Atmos a)
+// The level of the water over what is lit, if it is seen through its surface
+float waterLevel = -1e6;
+
+// Lights a pixel of the world: sRGB in (Luanti's colour), linear out.
+// `layer`: it is behind glass or water, and has no fog
+vec3 lightWorld(vec3 color, vec2 uv, float depth, Atmos a, bool layer)
 {
 	vec3 view = viewPosition(uv, depth);
 	vec3 player = (prisma.viewMatrixInverse * vec4(view, 1.0)).xyz;
@@ -127,13 +179,13 @@ vec3 lightWorld(vec3 color, vec2 uv, float depth, Atmos a)
 	if (clarity < 0.002)
 		return behind;
 	vec3 oldFog = prismaLuantiFogTint(prisma.fogColor, clarity);
-	vec3 base = toLinear(max((color - (1.0 - clarity) * oldFog) / clarity, vec3(0.0)));
+	vec3 base = toLinear(layer ? color : max((color - (1.0 - clarity) * oldFog) / clarity, vec3(0.0)));
 	// Underwater Luanti tints everything blue; the pack's water gives the colour
 	if (underwater())
 		base = mix(vec3(luminance(base)), base, 0.35);
 	vec3 original = base;
 
-	bool liquid = waterSurface(uv);
+	bool liquid = !layer && waterSurface(uv);
 	int kind = liquid ? PRISMA_MAT_LIQUID : gbufferMaterial(uv);
 	// A liquid's face from the depth buffer, turned up when seen from below
 	vec3 normal = liquid ? depthFaceNormal(uv) : gbufferNormal(uv);
@@ -179,12 +231,20 @@ vec3 lightWorld(vec3 color, vec2 uv, float depth, Atmos a)
 	// Shadows fade at sunrise and sunset, as the light switches body
 	// (a wall along the sun's way gets none of it, only noise)
 	vec3 sunlight = share > 0.001 ? lit * (hasNormal ? smoothstep(0.0, 0.08, dot(normal, L)) : 1.0) : vec3(1.0);
+	Relief relief = reliefAt(uv, normal);
+	if (hasNormal && share > 0.001) {
+		float edge = reliefShade(normal, relief.normal, L) * mix(1.0, relief.open, 0.7);
+		sunlight *= edge;
+		lit *= edge;
+	}
 	vec3 reached = lit;
 	lit = mix(vec3(1.0), lit, strength);
 
 	// ---- Sky: the blue of the sky above fills the shade
-	float occlusion = liquid ? 1.0 : occlusionAt(uv, dist);
+	float occlusion = liquid ? 1.0 : occlusionAt(uv, dist) * relief.open;
 	float up = hasNormal ? normal.y * 0.5 + 0.5 : 0.75;
+	if (hasNormal)
+		occlusion *= clamp(1.0 + 0.55 * (relief.normal.y - normal.y), 0.5, 1.4);
 	vec3 skyTint = normalizeLum(mix(a.horizon, a.zenith, up) + vec3(1e-4));
 	skyTint = mix(vec3(1.0), skyTint, 0.4);
 
@@ -244,6 +304,12 @@ vec3 lightWorld(vec3 color, vec2 uv, float depth, Atmos a)
 		// Lamps that the grid doesn't know: Luanti's light
 		vec3 lamps = mix(mulTorch * toLinear(vec3(blockLevel)), grid.lamps * options.torch_brightness * LAMP_LEVEL *
 			torchFlicker(world) * mix(0.6, 1.0, occlusion), grid.known);
+		if (relief.normal != normal && luminance(lamps) > 1e-4)
+			lamps *= reliefShade(normal, relief.normal, lampsFrom(world, normal));
+#if defined(PRISMA_LAMP_SHADOWS) && defined(AURORA_GRID)
+		if (prisma.lampShadowCount > 0)
+			lamps *= pastEntities(world, normal);
+#endif
 		base = mix(base, mix(original, albedo * withSky(day, lamps), receives), grid.use);
 	}
 
@@ -261,9 +327,9 @@ vec3 lightWorld(vec3 color, vec2 uv, float depth, Atmos a)
 	float sunlit = luminance(reached) * smoothstep(0.0, 0.3, share) * natural;
 	if (options.satin > 0.0 && sunlit > 0.001 && hasNormal && !liquid && kind != PRISMA_MAT_LEAVES &&
 		kind != PRISMA_MAT_PLANTS) {
-		vec3 sun = a.directLight * satinSun(dir, normal, L) * reached * share;
+		vec3 sun = a.directLight * satinSun(dir, relief.normal, L) * reached * share;
 		// The sky's sheen too, where the sky is seen
-		vec3 sky = satinSky(a, dir, normal) * occlusion * smoothstep(0.2, 0.9, gbufferSkyLight(uv)) * sunlit;
+		vec3 sky = satinSky(a, dir, relief.normal) * occlusion * smoothstep(0.2, 0.9, gbufferSkyLight(uv)) * sunlit;
 		float satin = options.satin;
 #ifdef PRISMA_SURFACES
 		if (gbufferSurface(uv) == PRISMA_SURFACE_CLOTH)
@@ -273,13 +339,42 @@ vec3 lightWorld(vec3 color, vec2 uv, float depth, Atmos a)
 	}
 
 	// ---- Under the water: caustics where the sun reaches
-	if (underwater() && hasNormal && options.caustics > 0.0) {
+	if ((underwater() || waterLevel > world.y) && hasNormal && options.caustics > 0.0) {
 		vec2 p = world.xz - L.xz / max(L.y, 0.2) * world.y;
+		float sunk = underwater() ? 1.0 : smoothstep(0.0, 0.6, waterLevel - world.y);
 		vec3 here = lit * share * natural * max(dot(normal, L), 0.0) * (1.0 - smoothstep(6.0, 32.0, dist));
-		base *= 1.0 + caustics(p, prisma.frameTimeCounter) * options.caustics * 2.5 * here;
+		base *= 1.0 + caustics(p, prisma.frameTimeCounter) * options.caustics * 2.5 * sunk * here;
 	}
 
 	return mix(behind, base, clarity);
 }
+
+#ifdef AURORA_LAYERS
+// The light on glass or water at `player` (linear). `banks`: Luanti's, of
+// the sky and of lamps
+vec3 layerLight(Atmos a, vec3 player, vec3 normal, vec2 banks, GridLight grid)
+{
+	vec3 world = player + prisma.cameraPosition;
+	vec3 day = vec3(0.0);
+	float level = banks.x / faceShade(normal);
+	if (prisma.sunAvailable && level > 0.0) {
+		float strength = prismaLuantiShadowStrength(1.0);
+		float share = a.directShare * saturate(strength * 2.0);
+		// (the light comes through from the other side too)
+		float sun = smoothstep(0.0, 0.5, abs(dot(normal, a.lightDir))) * hardShadow(player + normal * 0.05) *
+			cloudShadow(world, a.lightDir, 1);
+		sun = mix(level, sun * smoothstep(0.0, 0.2, level), strength);
+		vec3 sky = mix(vec3(1.0), normalizeLum(mix(a.horizon, a.zenith, normal.y * 0.5 + 0.5) + vec3(1e-4)), 0.4);
+		day = normalizeLum(a.directLight + vec3(1e-5)) * 1.2 * directGain(a) * share * sun +
+			sky * (1.0 - share) * options.sky_light * mix(0.5, 0.85, a.day) * level;
+		day *= dayTint(a) * toLinear(min(prisma.dayLight, vec3(1.0)));
+	} else {
+		day = toLinear(banks.x * prisma.dayLight);
+	}
+	vec3 lamps = mix(vec3(1.0), normalizeLum(TORCH), options.torch_warmth) * toLinear(vec3(banks.y)) * options.torch_brightness;
+	lamps = mix(lamps, grid.lamps * options.torch_brightness * LAMP_LEVEL, grid.use * grid.known);
+	return withSky(day, lamps);
+}
+#endif
 
 #endif

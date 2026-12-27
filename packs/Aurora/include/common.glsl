@@ -15,6 +15,9 @@
 #include <prisma/screen.glsl>
 #include <prisma/luanti.glsl>
 #include "quality.glsl"
+#ifdef PRISMA_LAYERS
+#define AURORA_LAYERS
+#endif
 #include "maps.glsl"
 
 const float PI = 3.14159265;
@@ -158,6 +161,26 @@ vec3 depthFaceNormal(vec2 uv)
 	vec3 dy = length(u - c) < length(c - d) ? u - c : c - d;
 	vec3 n = normalize(cross(dx, dy));
 	return dot(n, c) > 0.0 ? -n : n;
+}
+
+// What is translucent at `uv`: colour * opacity, opacity (Prisma 1.3)
+vec4 glassAt(vec2 uv)
+{
+#ifdef AURORA_LAYERS
+	return gbufferGlass(uv);
+#else
+	return vec4(0.0);
+#endif
+}
+
+// The depth of what is solid, behind glass and water
+float solidDepth(vec2 uv)
+{
+#ifdef AURORA_LAYERS
+	if (gbufferGlass(uv).a > 0.0)
+		return texture(gbufferDepthTex, uv).r;
+#endif
+	return texture(depthTex, uv).r;
 }
 
 // History clamped around this frame's value, so moved things don't linger

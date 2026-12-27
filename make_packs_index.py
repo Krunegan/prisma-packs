@@ -15,6 +15,7 @@ A pack is refused, and the script stops, when:
   - pack.toml has no version, or no license (an SPDX identifier such as
     CC0-1.0 or GPL-3.0-or-later), or the licence's text is not in the pack
     as LICENSE.txt or LICENSE.md;
+  - its min_prisma, the oldest Prisma it works with, is not a version;
   - it has a hidden file, or a file a pack does not have (pack.toml, GLSL,
     OGG, WAV, text: .toml .frag .comp .glsl .ogg .wav .txt .md);
   - an image is not a PNG directly in screenshots/, there are more than 5,
@@ -55,10 +56,20 @@ MAX_SIZE = (3840, 2160)
 MIN_ASPECT, MAX_ASPECT = 4 / 3, 21 / 9
 THUMB_SIZE = (480, 270)
 MAX_THUMB_BYTES = 512 << 10
+# The launchers up to this one don't look at min_prisma: a pack for a newer
+# Prisma goes in [newer_packs], which they don't read
+LAST_WITHOUT_MIN_PRISMA = (1, 2, 0)
 
 
 def refuse(why):
     sys.exit("refused: " + why)
+
+
+def version(text):
+    """"1.3" or "1.3.0" as (1, 3, 0), or None"""
+    if not isinstance(text, str) or not re.fullmatch(r"\d{1,5}\.\d{1,5}(\.\d{1,5})?", text):
+        return None
+    return tuple([*map(int, text.split(".")), 0][:3])
 
 
 def is_screenshot(rel):
@@ -131,6 +142,9 @@ def main():
         for key, example in (("version", 'version = "1.0"'), ("license", 'license = "CC0-1.0" (an SPDX identifier)')):
             if not str(manifest.get(key, "")).strip():
                 refuse(f"{pack.name}/pack.toml: {key} is missing, before any [table], e.g. {example}")
+        min_prisma = manifest.get("min_prisma")
+        if min_prisma is not None and not version(min_prisma):
+            refuse(f'{pack.name}/pack.toml: min_prisma must be a version in quotes, e.g. min_prisma = "1.3.0"')
         if not any((pack / f).is_file() for f in LICENSE_FILES):
             refuse(f"{pack.name}: the licence's text is not in the pack ({' or '.join(LICENSE_FILES)})")
 
@@ -155,11 +169,14 @@ def main():
         if args.prisma_check:
             check_compiles(args.prisma_check, pack)
 
-        out += ["", f"[packs.{pack.name}]"]
+        newer = min_prisma is not None and version(min_prisma) > LAST_WITHOUT_MIN_PRISMA
+        out += ["", f"[{'newer_packs' if newer else 'packs'}.{pack.name}]"]
         for key, value in (("name", manifest.get("name", pack.name)), ("version", manifest["version"]),
                            ("author", manifest.get("author", "")), ("license", manifest["license"]),
                            ("description", manifest.get("description", ""))):
             out.append(f"{key} = {quote(str(value))}")
+        if min_prisma is not None:
+            out.append(f"min_prisma = {quote(min_prisma)}")
         out += ["files = ["] + lines + ["]"]
         if thumbs[pack.name]:
             out += ["thumbnails = ["] + [entry(data, name) for name, data in thumbs[pack.name]] + ["]"]

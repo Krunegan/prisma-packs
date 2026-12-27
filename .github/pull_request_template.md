@@ -18,6 +18,7 @@
 - [ ] The licence's text is in the pack as `LICENSE.txt` or `LICENSE.md`,
       and it allows the pack to be copied and redistributed unchanged.
 - [ ] `python make_packs_index.py` reports no problem.
-- [ ] `prisma_check` compiles the pack without errors.
+- [ ] `min_prisma` says the oldest Prisma the pack works with, and the
+      `prisma_check` of that version compiles it without errors.
 - [ ] The pack was tried in Luanti 5.17.0 with the latest Prisma release.
 - [ ] The screenshots, if any, show this pack.

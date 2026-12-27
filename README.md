@@ -58,6 +58,18 @@ Prisma itself does not read `license`; this repository and the launcher
 do. Each new version of a pack raises `version`: the launcher offers an
 update only when the version differs from the installed one.
 
+**Prisma's version.** `min_prisma`, also in `pack.toml`, is the oldest Prisma
+the pack works with, in quotes:
+
+```toml
+min_prisma = "1.3.0"
+```
+
+The launcher shows the pack to players with an older Prisma, but does not
+install it. Leave it out only if the pack works with every version. The
+launchers up to 1.2.0 do not read it, so `make_packs_index.py` lists the packs
+for a newer Prisma in `[newer_packs]`, which those launchers ignore.
+
 **Licence.** The licence allows anyone to copy and redistribute the pack
 unchanged, since this repository keeps a copy of it. Its full text is in
 the pack's folder as `LICENSE.txt` or `LICENSE.md`.
@@ -92,7 +104,8 @@ release:
 prisma_check packs/MyPack
 ```
 
-The pack works with the latest Prisma release and Luanti 5.17.0. Changes
+The pack compiles with the `prisma_check` of the version in `min_prisma`, and
+works with the latest Prisma release and Luanti 5.17.0. Changes
 to Luanti's shaders (`game/`) can only be checked inside the game.
 
 ## Submitting a pack

@@ -1,0 +1,37 @@
+// SPDX-FileCopyrightText: 2026 Flay Krunegan
+// SPDX-License-Identifier: GPL-3.0-or-later
+#prisma target puffs
+
+vec3 middle(ivec3 c, int n)
+{
+	uvec3 q = uvec3((c % n + n) % n) * uvec3(1597334673u, 3812015801u, 2798796415u);
+	uint h = (q.x ^ q.y ^ q.z) * 1597334673u;
+	uvec3 r = h * uvec3(1u, 48271u, 2246822519u);
+	r ^= r >> 15;
+	return vec3(r) / 4294967295.0;
+}
+// Round everywhere: cells melt into each other
+float balls(vec3 p, int n)
+{
+	p *= float(n);
+	ivec3 c = ivec3(floor(p));
+	float near = 0.0;
+	for (int z = -1; z <= 1; z++)
+		for (int y = -1; y <= 1; y++)
+			for (int x = -1; x <= 1; x++) {
+				ivec3 at = c + ivec3(x, y, z);
+				vec3 o = vec3(at) + 0.15 + middle(at, n) * 0.7 - p;
+				near += exp(-dot(o, o) * 7.0);
+			}
+	return clamp(1.0 + log(near) / 7.0, 0.0, 1.0);
+}
+
+void main()
+{
+	if (texelFetch(puffs, ivec2(0), 0).a > 0.5 && prisma.frameCounter % 512 != 0)
+		return;
+	ivec2 slice = prismaPixel / 66;
+	vec2 f = (vec2(prismaPixel % 66) - 0.5) / 64.0;
+	vec3 p = fract(vec3(f.x, (float(slice.x + slice.y * 8) + 0.5) / 64.0, f.y) + 1.0);
+	imageStore(prismaImage, prismaPixel, vec4(balls(p, 4), balls(p, 9), 0.0, 1.0));
+}

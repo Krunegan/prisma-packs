@@ -1,0 +1,153 @@
+# SPDX-FileCopyrightText: 2026 Flay Krunegan
+# SPDX-License-Identifier: GPL-3.0-or-later
+api = 1
+name = "Ribera"
+description = "River banks and deep woods: muted greens, dark shade, haze over the water, light through the leaves. Made for the mod of the same name."
+author = "Flay Krunegan"
+version = "0.3.3"
+license = "GPL-3.0-or-later"
+min_prisma = "1.3.0"
+hide = ["clouds", "shadows", "bloom", "volumetric_light", "exposure", "tonemapping", "underwater"]
+gbuffer = true
+gbuffer_distance = 1 # only liquids: the rest is lit while Luanti draws it
+
+[luanti]
+enable_post_processing = true
+post_processing_texture_bits = 16
+enable_dynamic_shadows = false
+enable_bloom = false
+enable_volumetric_lighting = false
+enable_auto_exposure = false
+tone_mapping = false
+enable_fog = true
+fog_start = 0.9
+smooth_lighting = true
+enable_waving_leaves = false
+enable_waving_plants = false
+enable_waving_water = false
+
+[shadows]
+resolution = ["profile", 1024, 2048, 3072, 4096]
+distance = ["profile", 40, 80, 110, 160]
+
+[water_mirror]
+scale = ["profile", 0.35, 0.5, 0.75, 1.0]
+distance = ["profile", 128, 0, 0, 0]
+plants_distance = ["profile", 32, 96, 0, 0]
+
+[buffers.noiseMap]
+size = [256, 256]
+format = "rgba16f"
+filter = "linear"
+game = true
+
+[buffers.puffs]
+size = [528, 528]
+format = "rgba16f"
+filter = "linear"
+
+[buffers.skyMap]
+size = [1280, 1280]
+format = "rgba16f"
+filter = "linear"
+mipmaps = true
+game = true
+
+[buffers.bareMap]
+size = [64, 64]
+format = "rgba16f"
+filter = "linear"
+
+[buffers.hour]
+size = [8, 1]
+format = "rgba32f"
+filter = "nearest"
+game = true
+
+[buffers.shade]
+scale = 0.5
+format = "rgba16f"
+filter = "linear"
+
+[buffers.shafts]
+scale = 0.25
+format = "rgba16f"
+filter = "linear"
+
+[buffers.glow1]
+scale = 0.25
+format = "rgba16f"
+filter = "linear"
+
+[buffers.glow2]
+scale = 0.0833
+format = "rgba16f"
+filter = "linear"
+
+[buffers.glow3]
+scale = 0.03125
+format = "rgba16f"
+filter = "linear"
+
+[options.profile]
+label = "Profile"
+type = "choice"
+values = ["low", "medium", "high", "ultra"]
+default = "medium"
+define = false
+group = "Quality"
+description = "How far and how fine shadows, reflections and sunbeams are. Medium is for integrated graphics."
+
+[options.haze]
+label = "Haze"
+type = "float"
+default = 1.0
+min = 0.0
+max = 4.0
+step = 0.1
+group = "Air"
+
+[options.clouds]
+label = "Clouds"
+type = "float"
+default = 0.5
+min = 0.0
+max = 1.0
+step = 0.05
+group = "Air"
+
+[options.wind]
+label = "Wind"
+type = "float"
+default = 1.0
+min = 0.0
+max = 3.0
+step = 0.1
+group = "Air"
+
+[options.exposure]
+label = "Exposure"
+type = "float"
+default = 1.0
+min = 0.4
+max = 2.5
+step = 0.05
+group = "Picture"
+
+[options.saturation]
+label = "Saturation"
+type = "float"
+default = 1.0
+min = 0.0
+max = 1.6
+step = 0.05
+group = "Picture"
+
+[options.lamps]
+label = "Lamps"
+type = "float"
+default = 1.0
+min = 0.2
+max = 2.5
+step = 0.1
+group = "Light"

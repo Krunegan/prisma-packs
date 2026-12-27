@@ -1,0 +1,35 @@
+// SPDX-FileCopyrightText: 2026 Flay Krunegan
+// SPDX-License-Identifier: GPL-3.0-or-later
+#prisma target noiseMap
+
+float hash(ivec2 p, int s)
+{
+	uvec2 q = uvec2(p) * uvec2(1597334677u, 3812015801u) + uint(s) * 2798796415u;
+	return float((q.x ^ q.y) * 1597334677u) / 4294967295.0;
+}
+float value(vec2 p, int n, int s)
+{
+	ivec2 i = ivec2(floor(p));
+	vec2 f = p - vec2(i);
+	f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+#define AT(u, w) hash(ivec2((i.x + u) % n, (i.y + w) % n), s)
+	return mix(mix(AT(0, 0), AT(1, 0), f.x), mix(AT(0, 1), AT(1, 1), f.x), f.y);
+}
+float many(vec2 uv, int n, int s, int octaves)
+{
+	float v = 0.0, a = 0.5, all = 0.0;
+	for (int i = 0; i < octaves; i++, n *= 2, a *= 0.5) {
+		v += value(uv * float(n), n, s + i) * a;
+		all += a;
+	}
+	return v / all;
+}
+
+void main()
+{
+	if (texelFetch(noiseMap, ivec2(0), 0).a > 0.5 && prisma.frameCounter % 512 != 0)
+		return;
+	vec2 uv = fract((vec2(prismaPixel) - 0.5) / 254.0 + 1.0);
+	vec4 n = vec4(value(uv * 32.0, 32, 3), many(uv, 5, 11, 5), many(uv, 8, 31, 4), 1.0);
+	imageStore(prismaImage, prismaPixel, n);
+}

@@ -59,6 +59,60 @@ thumbnails = [
     "d7f8b00fa36eed175a5222e475750b53148ecffbe822fe5420dc371e56750bdc 130973 5.png",
 ]
 
+[newer_packs.Ribera]
+name = "Ribera"
+version = "0.3.3"
+author = "Flay Krunegan"
+license = "GPL-3.0-or-later"
+description = "River banks and deep woods: muted greens, dark shade, haze over the water, light through the leaves. Made for the mod of the same name."
+min_prisma = "1.3.0"
+files = [
+    "b60cc1e856f663356403e288f5718500b87996d48e198dc1a23a17a3991e5ce5 1535 game/nodes_shader/extend_vertex.glsl",
+    "46b7194998e1ef74397adeace952b55d09aaabdb47ac01e3249972ad8ecb8517 2415 game/nodes_shader/patch_fragment.glsl",
+    "f50507103ee118d8e69127d3f5e05978f01985b584b644c9e8849e8528e56085 225 game/object_shader/extend_vertex.glsl",
+    "38082365c717d75034779f6cfc9f52f44e7a0c9f937b65f280896e360720b5e9 729 game/object_shader/patch_fragment.glsl",
+    "d3aedaa832215835806171fa0b98e45da96b5fafbee6ea33334e8261250442a9 2047 include/air.glsl",
+    "450214b504566b36ae9defd70ca9136f53fe62628aa28fe5e26ead16a7f3448d 292 include/bare.glsl",
+    "e317c790cbfbd08beb7a58953e7ab937c77ff66c1f0558273545bceb516d0b6c 3619 include/clouds.glsl",
+    "47fcde933dd11550010fba9a1bf30bc146a1725f31101ef5d2b4e35a670fb126 346 include/colour.glsl",
+    "d9136ac36f04857ac85586f3be94598a0c879ff8d9777af36350ffe2b47687aa 1128 include/dome.glsl",
+    "367c803ff73279a72bd769797075acd3918fff2e97f50a1fa2d0489ae1d23893 781 include/dusk.glsl",
+    "0159afbbcefb05dbb9311b96f785bba0c9d5215a6061ee33f67d4854b235067d 255 include/haze.glsl",
+    "d210d36e0f1fdc8280a100a8fdb8634f9e3174cf0068c6088e3972d57435b91d 942 include/hour.glsl",
+    "db2c92e7ef78cd520f59cef8160673cb0fed6519c69aba6fb6f327f93336dc17 2982 include/light.glsl",
+    "d9ef504cb7523eead94d65f786cf0766f922e89be466a6e21b95fe8442697cb3 575 include/link.glsl",
+    "87ae8f4d4575d16399398d1ea4ea5ae02d84c42c51ba8b5c7982674803e47d27 510 include/night.glsl",
+    "3f07e50c773770a89eb28895e3bec3be65be8888179c800e2603ae8168be7897 450 include/noise.glsl",
+    "62d42f2cf5af2d9e27ad20078a07a809202f0333cc92aa8138a586f30ac02844 3041 include/stars.glsl",
+    "986f2151c3091c8448cf296ec3e93263d072fd454803f36c2771230db0218614 968 include/tell.glsl",
+    "c936064e5f015049ff868598814920b7aed9c024726f8f989792c53c00069567 459 include/wet.glsl",
+    "abb06130511deee52dcbaad7d1d7360d9c0b8ba631e2d95c12594d19ff4d2fa6 34972 LICENSE.txt",
+    "62255310a78970dd98a0943f3aa2921c099e9bd4d65f55defc845613a1766297 2823 pack.toml",
+    "2c8284eea0c9e16ce806d52660f18d2dafb18849f6ce993d65dc70ada4f97d78 1711 passes/00_sky.frag",
+    "ff4ba457fe6e50f1507616bd21595bfe1914718efd9cf5bf816121649a4c7e07 1073 passes/01_noise.comp",
+    "ae2fe651fadaf4360e38919571cefdf235f5193a00d7aad72097fe3ac07c5df9 1136 passes/01_puffs.comp",
+    "5bf5716226c94c8287f28a15d6187e80404d2f4013d53426f1dfad037219d0b9 393 passes/02_bare.frag",
+    "352dd57aadfa2450ff4d325c8512a2af7a586732b9c2b2365fa01ffca59be97e 2550 passes/02_sky.comp",
+    "75bd8169f8c907a1fb288870239b19bed2fcfe4aaa820904ea7a04cb54bcfca5 3617 passes/03_hour.frag",
+    "04a3b054bc89d137954e789924f4c37f99c5c395f09c22a13e2795c3fbb83047 4444 passes/20_water.frag",
+    "8f8a67cae9371eb45d276d16795a11db9cbaf7f8e14b8cff0bcfbac591bce4e0 1140 passes/30_shafts.frag",
+    "4bfd1d937e250b41697547a7bb0e6407b565aa847c300e825469b46aef1444b0 1730 passes/32_shade.frag",
+    "98a533ca10b4e9759be7ceeac03f0fcda907fda62cbf66ad683493a22352e656 3108 passes/40_air.frag",
+    "ea7578e78eaa335c5e27842e3d8c833fd4c52c0aae0b2492be1067b57656149f 518 passes/50_glow.frag",
+    "0746b00f2c247cf0ce921fd000ea7592b7146cd15097cfbd43e7ba7d4bf2e2ec 1981 passes/90_picture.frag",
+    "2d83b0456fe31cd4ee078e47448ec0a426dc3ab5aa4a7f38ad9f822a66b849bb 1072 README.txt",
+    "2457cf1375cb853a8d2dd78ae503568d86cc3ad00d1fb79ed95e66628d630a3c 1432987 screenshots/1.png",
+    "482516a4ad8564b91447e08b5abaa01a1b22f22edd63d2a29fd8fb82f8ec6e57 1126094 screenshots/2.png",
+    "628995ba84aad0dff1bffe8a9b638dd7d45accf879324e6b33dab24c00405a5d 1204563 screenshots/3.png",
+    "a9ed544b18dd19c739b9f590e6a2a469f1dad9a349c95ab9d27cada21288c55f 1156063 screenshots/4.png",
+]
+thumbnails = [
+    "8f835937445f67ea7dd742cddbb95e8c21dd93219aa055f722c71e111c3f95ba 206201 1.png",
+    "96452d0bc248e39083679ca6a84698e569dd1a503170c657e334aee52c672b87 152779 2.png",
+    "f7249b74d6d2a6dea9bb55957acaa44ba2aadabc177c99852d6e02e1835244ad 160590 3.png",
+    "fa22371fd0f67043b412ad46c21dabe5dfeefeb37d545486422bcf7bccfa494e 150450 4.png",
+]
+
 [packs.Verdigris]
 name = "Verdigris"
 version = "0.2.3"

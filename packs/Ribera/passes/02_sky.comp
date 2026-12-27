@@ -1,0 +1,56 @@
+// SPDX-FileCopyrightText: 2026 Flay Krunegan
+// SPDX-License-Identifier: GPL-3.0-or-later
+#prisma target skyMap
+#include "colour.glsl"
+#include "noise.glsl"
+#include "hour.glsl"
+#include "dome.glsl"
+#include "air.glsl"
+#include "night.glsl"
+#include "dusk.glsl"
+#include "bare.glsl"
+#define CLOUDS_SEEN
+#include "clouds.glsl"
+
+// Each invocation takes care of five by five pixels and paints one a frame
+#prisma group 40 40
+layout(local_size_x = 8, local_size_y = 8) in;
+const int ORDER[25] = int[](0, 12, 24, 6, 18, 3, 10, 22, 9, 16, 1, 13, 20, 7, 19, 4, 11, 23, 5, 17, 2, 14, 21, 8, 15);
+
+void paint(ivec2 pixel, bool anew)
+{
+	vec3 d = domeWay((vec2(pixel) + 0.5) / vec2(textureSize(skyMap, 0)));
+	if (d.y < -0.12) {
+		imageStore(prismaImage, pixel, vec4(0.0));
+		return;
+	}
+	vec3 sun = prisma.sunDirection;
+	float dust = 0.011 + 0.012 * exp(-sun.y * sun.y * 14.0);
+	vec3 light = bareSky(d, sun, dust);
+	vec3 beam = lightThrough(1.8, max(sun.y, -0.03), dust) * SUNLIGHT * smoothstep(-0.06, 0.03, sun.y);
+	float dusk = duskNow(sun.y);
+	beam = tinted(beam, vec3(1.75, 0.74, 0.50), dusk * 0.9);
+	float night = nightNow(sun.y);
+	vec3 moon = MOONLIGHT * night;
+	vec3 toward = sun.y > -0.06 ? sun : prisma.moonDirection;
+	vec3 above = clearSky(vec3(0.0, 1.0, 0.0), sun, dust) * 3.2 + beam * 0.045 + nightSky(vec3(0.0, 1.0, 0.0), prisma.moonDirection, night) * 1.3 + moon * 0.012;
+	above = tinted(above, vec3(0.86, 0.72, 1.35), dusk * 0.7);
+	vec3 below = beam * max(sun.y, 0.0) * vec3(0.030, 0.032, 0.026);
+	float dither = fract(fract(sin(dot(vec2(pixel), vec2(12.9898, 78.233))) * 43758.5453) + float((prisma.frameCounter / 25) & 63) * 0.6180340);
+	vec4 heap = cloudsSeen(d, toward, beam + moon, above, below, dither, anew ? 56 : options.profile == PROFILE_LOW ? 20 : options.profile == PROFILE_MEDIUM ? 26 : 34);
+	float air = exp(-1.0 / max(d.y, 0.02) * 0.045);
+	light = mix(light, light * (1.0 - heap.a) + heap.rgb, air);
+	vec4 now = vec4(light, heap.a);
+	imageStore(prismaImage, pixel, anew ? now : mix(imageLoad(prismaImage, pixel), now, 0.20));
+}
+
+void main()
+{
+	ivec2 corner = ivec2(gl_GlobalInvocationID.xy) * 5;
+	vec4 last = texelFetch(hour, ivec2(5, 0), 0);
+	bool anew = last.a < 0.5 || hourClouds().a < 1.5 || distance(last.xyz, prisma.sunDirection) > 0.001 + 0.011 * prisma.frameTime || prisma.frameTime > 0.4
+		|| distance(texelFetch(hour, ivec2(6, 0), 0).xyz, prisma.cameraPosition) > 40.0;
+	int now = ORDER[prisma.frameCounter % 25];
+	for (int i = anew ? 0 : now; i <= (anew ? 24 : now); i++)
+		paint(corner + ivec2(i % 5, i / 5), anew);
+}

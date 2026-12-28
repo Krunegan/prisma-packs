@@ -18,7 +18,7 @@ A pack is refused, and the script stops, when:
   - its min_prisma, the oldest Prisma it works with, is not a version;
   - it has a hidden file, or a file a pack does not have (pack.toml, GLSL,
     OGG, WAV, text: .toml .frag .comp .glsl .ogg .wav .txt .md);
-  - an image is not a PNG directly in screenshots/, there are more than 5,
+  - an image is not a PNG directly in screenshots/, there are more than 15,
     or one is over 4 MB, smaller than 1280 x 720, bigger than 3840 x 2160,
     or outside 4:3 to 21:9 in shape;
   - with --prisma-check, Prisma's prisma_check finds passes that do not
@@ -49,7 +49,10 @@ except ImportError:
 
 ALLOWED = {".toml", ".frag", ".comp", ".glsl", ".ogg", ".wav", ".txt", ".md"}
 LICENSE_FILES = ("LICENSE.txt", "LICENSE.md")
-MAX_SCREENSHOTS = 5
+MAX_SCREENSHOTS = 15
+# The launchers up to 1.2.0 refuse a pack with more than these: the rest go in
+# more_screenshots and more_thumbnails, which they don't read
+OLD_MAX_SCREENSHOTS = 5
 MAX_SCREENSHOT_BYTES = 4 << 20
 MIN_SIZE = (1280, 720)
 MAX_SIZE = (3840, 2160)
@@ -75,6 +78,12 @@ def version(text):
 def is_screenshot(rel):
     parts = rel.split("/")
     return len(parts) == 2 and parts[0] == "screenshots" and parts[1].lower().endswith(".png")
+
+
+def name_order(name):
+    """The launcher's order: numbers in a name as numbers (2.png before 10.png)"""
+    parts = re.findall(rb"[0-9]+|[^0-9]", name.encode())
+    return [(ord("0"), int(p)) if p.isdigit() else (p[0], 0) for p in parts], name
 
 
 def quote(text):
@@ -148,7 +157,7 @@ def main():
         if not any((pack / f).is_file() for f in LICENSE_FILES):
             refuse(f"{pack.name}: the licence's text is not in the pack ({' or '.join(LICENSE_FILES)})")
 
-        lines = []
+        lines, shots = [], []
         thumbs[pack.name] = []
         for f in sorted(p for p in pack.rglob("*") if p.is_file()):
             rel = f.relative_to(pack).as_posix()
@@ -161,6 +170,8 @@ def main():
                 if f.stat().st_size > MAX_SCREENSHOT_BYTES:
                     refuse(f"{where}: a screenshot over {MAX_SCREENSHOT_BYTES >> 20} MB")
                 thumbs[pack.name].append((f.name, thumbnail(f, where)))
+                shots.append((f.name, entry(f.read_bytes(), rel)))
+                continue
             elif f.suffix.lower() not in ALLOWED:
                 refuse(f"{where}: not pack data")
             lines.append(entry(f.read_bytes(), rel))
@@ -177,9 +188,13 @@ def main():
             out.append(f"{key} = {quote(str(value))}")
         if min_prisma is not None:
             out.append(f"min_prisma = {quote(min_prisma)}")
-        out += ["files = ["] + lines + ["]"]
-        if thumbs[pack.name]:
-            out += ["thumbnails = ["] + [entry(data, name) for name, data in thumbs[pack.name]] + ["]"]
+        shots = [line for _, line in sorted(shots, key=lambda s: name_order(s[0]))]
+        small = [entry(data, name) for name, data in sorted(thumbs[pack.name], key=lambda t: name_order(t[0]))]
+        first = OLD_MAX_SCREENSHOTS
+        for key, entries in (("files", lines + shots[:first]), ("thumbnails", small[:first]),
+                             ("more_screenshots", shots[first:]), ("more_thumbnails", small[first:])):
+            if entries:
+                out += [f"{key} = ["] + entries + ["]"]
 
     # Every pack passed: the thumbnails and the index
     thumbs_root = args.folder / "thumbnails"

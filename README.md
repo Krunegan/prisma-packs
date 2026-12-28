@@ -20,7 +20,7 @@ prisma-packs/
 │       ├── pack.toml
 │       ├── LICENSE.txt     the pack's licence (or LICENSE.md)
 │       ├── passes/ ...
-│       └── screenshots/    up to 5 PNG images
+│       └── screenshots/    up to 15 PNG images
 └── thumbnails/
     └── <Pack>/             written by make_packs_index.py
 ```
@@ -92,10 +92,11 @@ Hidden files (names that start with `.`) and any other kind of file are
 refused. A pack never contains executable code.
 
 **Screenshots.** Optional, and recommended: players see them before they
-download the pack. At most five PNG files directly in `screenshots/`, each
+download the pack. At most 15 PNG files directly in `screenshots/`, each
 at most 4 MB, between 1280 x 720 and 3840 x 2160, and between 4:3 and 21:9
-in shape. They are shown in file-name order; the first one represents the
-pack in the list.
+in shape. They are shown in file-name order, with numbers in order (`2.png`
+before `10.png`); the first one represents the pack in the list. The
+launchers up to 1.2.0 show and install the first five.
 
 **Shaders.** The passes compile with `prisma_check`, part of every Prisma
 release:

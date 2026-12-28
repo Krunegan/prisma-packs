@@ -177,7 +177,7 @@ vec4 marchClouds(Atmos a, vec3 dir, float jitter, int steps, int detail)
 // the coverage map where the ray crosses mid-layer
 float cloudShadow(vec3 world, vec3 L, int octaves)
 {
-	if (!options.clouds || prisma.skyHidden || options.cloud_shadows <= 0.0 || L.y <= 0.02)
+	if (!options.clouds || prisma.skyHidden || inEnd() || options.cloud_shadows <= 0.0 || L.y <= 0.02)
 		return 1.0;
 	CloudLayer c = cloudLayer();
 	float mid = c.bottom + c.thickness * 0.3;

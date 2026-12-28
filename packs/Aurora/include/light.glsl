@@ -158,6 +158,92 @@ float reliefShade(vec3 normal, vec3 tilted, vec3 from)
 	return clamp((dot(tilted, from) + 0.3) / (max(dot(normal, from), 0.0) + 0.3), 0.15, 1.9);
 }
 
+// ---- The End ---------------------------------------------------------------------------
+
+#ifdef PRISMA_PLACES
+
+// The lamps of the grid, or Luanti's light where it knows none
+vec3 lampsLight(vec3 world, vec3 normal, float blockLevel, float occlusion, GridLight grid)
+{
+	float level = max(blockLevel, 1e-3);
+	float falloff = pow(level, 1.0 + 1.6 * options.torch_falloff) / level;
+	vec3 torch = mix(vec3(1.0), normalizeLum(TORCH), options.torch_warmth) * falloff * toLinear(vec3(blockLevel));
+	vec3 lamps = mix(torch, grid.lamps * LAMP_LEVEL, grid.use * grid.known);
+	return lamps * options.torch_brightness * torchFlicker(world) * mix(0.6, 1.0, occlusion);
+}
+
+// End stone is yellow in these games: here it is nearly white
+vec3 paleStone(vec3 albedo)
+{
+	float yellow = (min(albedo.r, albedo.g) - albedo.b) / max(maxOf(albedo), 1e-3);
+	float even = 1.0 - smoothstep(0.12, 0.35, abs(albedo.r - albedo.g) / max(maxOf(albedo), 1e-3));
+	float pale = smoothstep(0.08, 0.3, yellow) * even * smoothstep(0.03, 0.15, albedo.g);
+	return mix(albedo, luminance(albedo) * vec3(1.06, 1.0, 1.0), pale * 0.9);
+}
+
+// As lightWorld(), under the light of the storm's eye (end.glsl)
+vec3 lightEnd(vec3 color, vec2 uv, float depth, Atmos a, bool layer)
+{
+	vec3 player = playerPosition(uv, depth);
+	float dist = length(player);
+	vec3 dir = player / max(dist, 1e-4);
+	vec3 world = player + prisma.cameraPosition, p = endPoint(world);
+	float clarity = prismaLuantiFogClarity(dist);
+	vec3 behind = endSky(dir);
+	if (clarity < 0.002)
+		return behind;
+	vec3 oldFog = prismaLuantiFogTint(prisma.fogColor, clarity);
+	vec3 original = toLinear(layer ? color : max((color - (1.0 - clarity) * oldFog) / clarity, vec3(0.0)));
+	int kind = gbufferMaterial(uv);
+	vec3 normal = gbufferNormal(uv);
+	bool hasNormal = dot(normal, normal) > 0.0, known = gbufferCovered(uv) && kind != PRISMA_MAT_NONE;
+	float blockLevel = gbufferBlockLight(uv);
+	vec3 albedo = known ? surfaceColorAt(uv, world, normal, dist, original)
+		: min(original / max(toLinear(prisma.dayLight * 0.8), vec3(0.05)), vec3(1.0));
+
+	// Potato knows no materials past 64 nodes (gbuffer_distance): there, by the colour
+	bool byColour = PROFILE == PROFILE_POTATO && kind == PRISMA_MAT_NONE && dist > 60.0;
+	if ((kind == PRISMA_MAT_SOLID && gbufferSurface(uv) != PRISMA_SURFACE_METAL) || byColour)
+		albedo = paleStone(albedo);
+	Relief relief = reliefAt(uv, normal);
+	float occlusion = occlusionAt(uv, dist) * relief.open;
+	vec3 to = vec3(0.0, EYE_HEIGHT, 0.0) - p;
+	to /= max(length(to), 1.0);
+	vec3 direct = vec3(0.0);
+	float faces = hasNormal ? dot(normal, to) : 0.6;
+	if (faces > 0.0) {
+		direct = eyeLightAt(player, normal);
+		if (hasNormal)
+			direct *= max(dot(relief.normal, to), 0.0);
+		else
+			direct *= faces;
+	}
+	vec3 light = direct * 2.6 * options.sun_intensity;
+	light += endAmbient(p, hasNormal ? relief.normal : normal) * occlusion;
+	float outer = 1.0 - nearStorm(p);
+	if (outer > 0.0)
+		light += lightningOn(p, relief.normal, endPoint(prisma.cameraPosition)) * outer * mix(0.5, 1.0, occlusion);
+	GridLight grid = gridLight(world, normal);
+	vec3 lamps = lampsLight(world, normal, blockLevel, occlusion, grid);
+#if defined(PRISMA_LAMP_SHADOWS) && defined(AURORA_GRID)
+	if (prisma.lampShadowCount > 0)
+		lamps *= pastEntities(world, normal);
+#endif
+	vec3 base = albedo * (light + lamps);
+
+	// What shines: lamps, and the crystals on the towers
+	float m = maxOf(color), saturation = (m - min(color.r, min(color.g, color.b))) / max(m, 1e-3);
+	float emissive = smoothstep(0.6, 0.95, m) * smoothstep(0.6, 0.95, blockLevel) * smoothstep(0.1, 0.4, saturation + 0.15);
+	if (kind == PRISMA_MAT_LIQUID_OPAQUE)
+		emissive = 1.0;
+	base = mix(base, original * 1.6, emissive);
+	bool crystal = kind == PRISMA_MAT_ENTITY || (byColour ? albedo.r > albedo.g * 1.5 : kind == PRISMA_MAT_NONE);
+	if (crystal && onTower(p))
+		base = mix(base, (0.25 + albedo) * vec3(3.4, 0.62, 0.07), smoothstep(0.03, 0.12, maxOf(albedo)));
+	return mix(behind, base, clarity);
+}
+#endif
+
 // ---- The light ------------------------------------------------------------------------
 
 // The level of the water over what is lit, if it is seen through its surface
@@ -167,6 +253,10 @@ float waterLevel = -1e6;
 // `layer`: it is behind glass or water, and has no fog
 vec3 lightWorld(vec3 color, vec2 uv, float depth, Atmos a, bool layer)
 {
+#ifdef PRISMA_PLACES
+	if (inEnd() && !underwater())
+		return lightEnd(color, uv, depth, a, layer);
+#endif
 	vec3 view = viewPosition(uv, depth);
 	vec3 player = (prisma.viewMatrixInverse * vec4(view, 1.0)).xyz;
 	float dist = length(view);
@@ -368,6 +458,9 @@ vec3 layerLight(Atmos a, vec3 player, vec3 normal, vec2 banks, GridLight grid)
 		day = normalizeLum(a.directLight + vec3(1e-5)) * 1.2 * directGain(a) * share * sun +
 			sky * (1.0 - share) * options.sky_light * mix(0.5, 0.85, a.day) * level;
 		day *= dayTint(a) * toLinear(min(prisma.dayLight, vec3(1.0)));
+	} else if (inEnd()) {
+		vec3 to = normalize(vec3(0.0, EYE_HEIGHT, 0.0) - endPoint(world));
+		day = eyeLightAt(player, vec3(0.0)) * abs(dot(normal, to)) * 2.0 + endAmbient(endPoint(world), normal);
 	} else {
 		day = toLinear(banks.x * prisma.dayLight);
 	}

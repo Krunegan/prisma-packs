@@ -3,60 +3,75 @@ format = 1
 
 [packs.Aurora]
 name = "Aurora"
-version = "0.4.0"
+version = "0.5.0"
 author = "Flay Krunegan"
 license = "GPL-3.0-or-later AND CC-BY-4.0 AND CC0-1.0"
-description = "Bright and natural: a deep blue sky with white volumetric clouds, sunbeams through the leaves, soft shadows, glowing foliage, sparkling mirror water and warm lanterns at night. With Prisma 1.1, lamps shine in their own colour, stained glass paints the floor and sunlit walls light the shade; with Prisma 1.2, metal, gems, ice and glass mirror the world; with Prisma 1.3, water is clear and deep, and bricks, boards and cobbles have relief. Potato to Ultra profiles."
+description = "Bright and natural: a deep blue sky with white volumetric clouds, sunbeams through the leaves, soft shadows, glowing foliage, sparkling mirror water and warm lanterns at night. With Prisma 1.1, lamps shine in their own colour, stained glass paints the floor and sunlit walls light the shade; with Prisma 1.2, metal, gems, ice and glass mirror the world; with Prisma 1.3, water is clear and deep, bricks, boards and cobbles have relief, and a violet storm turns over the End of Mineclonia and VoxeLibre. Potato to Ultra profiles."
 files = [
-    "7e16cb506f87db7a57a40bf1a6dbb01e21e36d94ed4868f080d693c4e9b73741 15243 include/atmosphere.glsl",
-    "4e916bf97557faa581b1621a603df470fab30c127f1f8784bb1230d7b28db0b8 6201 include/clouds.glsl",
+    "841a1733e14d8112aba7e8d64b72585de2bbce231ba5dec4ad8a5e71e0a0caa9 15928 include/atmosphere.glsl",
+    "87a30c389544163faa519b28f0e98f71544af668f2347aefbd4422017319f5a2 6212 include/clouds.glsl",
     "ed73e09059e0652d9e0afef9e510db626957276cdebabc358bdf0febe469412b 6566 include/common.glsl",
     "e1241326404a123849ec9ab6543823a3cf0dcd20b57ac7d52d402ec34a167d70 2737 include/drift.glsl",
+    "197f474edcc7e15822711ca1e12a547479f00e2fc0779f49cc3b4c287412b355 13641 include/end.glsl",
     "49b1fc86e5f7cfc9e6ecfde2cac77cebae0d9f48931e82f7fe9c44cfe6ee9ac9 10294 include/fog.glsl",
     "b9cca6bbb06b9fa7c832296403b0bf337d4f6bcdcdd24e3f0ab1183d37a1931b 2442 include/grade.glsl",
     "73855bce25170877ea0d8fdfe69ad1e374fc90a708fc944dfb6780926949e3be 17206 include/grid.glsl",
-    "f270e03c998d1986bf8c47c7d2a036b1e8075710c51cbd7be21a9dd77736d1bb 15700 include/light.glsl",
+    "dc23ad836044025d6eaf212502f60a6791674a4cd3e695ce316c687d79c0a9bb 19990 include/light.glsl",
     "7b26b74d2330ecf54d9323e67a0b665b2410b6ee60d5de6e26bbaf1524c36a51 1904 include/maps.glsl",
     "9957cf2ce297053114d6007e977ae39d320a02daf7dcd39ee5018089ccb2651b 3357 include/mirror.glsl",
     "0d0b32702e4701e1ee25af4ee5a4bcd82bbeee0b8a42648cc8dac639867562cd 4463 include/nodes.glsl",
-    "3bb18444849f94bcbe08fecb0b3db8daf84e472efb7e980fb2bfd253af487f9a 3966 include/quality.glsl",
+    "ac52c1a6a9b593c2147b4d61353eb3c364d37f7d19b6054c099b23ebbdb26fe3 4409 include/quality.glsl",
     "587e14956f9faeeff9e35cafe2dac94b81ad714cf490af0fce7bbb14a12ea886 2238 include/rainbow.glsl",
-    "d07cf103e90683e9cc71156140b8e0dfdbd9aba9ffc8db3f45e9cea3be16be7e 4248 include/shadows.glsl",
+    "70691f2b32d492b8ac7c64cff57d35c2f90a324143a91ce61d7a0ff54f46529a 4354 include/shadows.glsl",
     "971961a27317bd0915912fa9d9856d2575b2a61d69e0e857e0db57de64489d30 6053 include/shine.glsl",
     "b9a3238e07eee3f8807c5bd1a0dc641a58c4027ce7198650388b42d01682d99e 4686 include/spread.glsl",
-    "c035c92d9e0ef53f3c04bd1599e83e3b1aefa2c7283acf27aac351fa8cddb275 6486 include/water.glsl",
+    "d99f43845aaa6dc20bf001021923a668de8643174806b69fc9adf954bd011b27 6516 include/water.glsl",
     "ee8221f98d92a6091eb8487f66e6205101a4824b4c18acdaaf4a37f45f6a4ae7 35167 LICENSE.txt",
-    "d891b4e4f53e699afa19fbdb499621516449e8ce9d09abcc249acb36f5f00f88 16027 pack.toml",
+    "6dddf89c9e188907b7d646923df23cbbbde29e6842f159e517f330689503c77f 16533 pack.toml",
     "a9eca1caeb85c2d697527de69f6e6a32d1869942a69e51344c139c32c1d4d1dd 4991 passes/02_maps.frag",
     "0c49d46c4774a71fda26ab54ad367726458c02a4c0408b78332b7193f9c1a976 2709 passes/03_sun.comp",
     "d290fda6e16189942e35ab3afc0f9e99d1360c8d47977b9f282396b585efbf9c 1173 passes/04_lamps.comp",
     "d6c219eaada18537953805b9ede638bee0fecb30bb6439eb217b8d89da36c113 2041 passes/05_day.comp",
-    "f0e300c2f26d6a7f6d022dfd6b78092c091e763559c5d6520128892478a096b4 1017 passes/08_skymap.frag",
-    "5ee4d520905ea28a74f866b09c86f538b4aca79334df4aace8ac4fee51d40755 1292 passes/10_clouds.frag",
+    "0d8c551848ef3e5fc96a0b07f2ef0f542856a10a3dd60f582f50f48c4f9467c3 1265 passes/08_skymap.frag",
+    "fda94a178a1e7b9a2ac89152bae77ab5f85df633b5f506f0152890c56e40980d 1303 passes/10_clouds.frag",
     "14437269eade9ff7fa6dfe41930bebf6a2a693e26d738c39101d21860c8af972 3960 passes/16_ao.frag",
-    "92eb661717cb042952529ec5e3f33c4e85e244a611f9e1c16c10d64d7c8ea563 2677 passes/18_fog.frag",
-    "e9278b2f611fc86db91c7a210a36a70f9c1eeb6a7d6aed41a50e141aea12933e 5820 passes/20_light.frag",
+    "eae7b9e9f5284b370ba0dbe0428a537c87b08c92b5ff7935be42e60229a9743f 3028 passes/18_fog.frag",
+    "c7b382cdffefbaf445bd091d51f21da3118b825dab5251b369e94a10d9d6b9e8 5831 passes/20_light.frag",
     "949dbf42770e9dfbb2f0fb354be1733d74481a599b19dc52dd377440602ea9ed 5733 passes/30_water.frag",
-    "0c6a09f6122c7003ade1f176b972c70e19f8fec8ffe0b4c3873302ef33820168 2224 passes/40_fog_apply.frag",
+    "d3d82389141e9bd5dde10917c2ad7afb123d2f218316eec4d265bcc7b18b8cbe 2360 passes/40_fog_apply.frag",
     "ab1dd83813335bbd205e00e566b57d9cdbee23e8761a28e14ba38957f3649d5a 1917 passes/45_motion_blur.frag",
     "95036c6695626cc53a972efdd329aedc2bfce82e32d961451318dda358f8d660 409 passes/50_bloom_down.frag",
-    "f2b6a16ffcad73e9dfc10cd101e72ef45c274798482c3321b6bee8d9a9eb16ea 1576 passes/55_exposure.frag",
+    "392114285f4a5df5626738523d94563eac8eaa35b52c4864433b48031d3b7638 1628 passes/55_exposure.frag",
     "b785135a22dcb89665e5ccad12fdb3b161b17e4929232357fa7400b190f1ebcb 752 passes/58_bloom_last.frag",
     "02ab81b7d60380d01f279fe68b7a2037c1c4ecccd39f14101197a1478995dab9 352 passes/60_bloom_up.frag",
     "ab6c6f493b8b08e29169b8b845f9a6db7dfa41a6c3f133386330a9614c99843f 1043 passes/90_final.frag",
-    "a47721011455d3ad504fef987552b3a4a9b8885d41fe2ed5b45864a1129cba70 2160 README.txt",
+    "783f4260e63c89e018345fc9fc3499ad0fe92f3b53fec9ed137dcf59f55c259c 2518 README.txt",
     "1162d349055008400b9f1ee133b0a16026fda8c98f0556b29986875e9ad53b8a 1268517 screenshots/1.png",
     "d6e8a7dfbf5267376a81584fd4651a869d510f9d89a9f4b7de6c8a9955d76dd7 1128383 screenshots/2.png",
     "55f06e1ef3bff37e887c171a04af9fbd973fbfc6ec30cbfb6c39b03567d5c0bf 1009124 screenshots/3.png",
     "7632acefe9311a7352e79ac3c6cc87f88b3e2b37204667a67594e2d6bf6bec82 731732 screenshots/4.png",
-    "b7f262e8ab7c51774a8a17c00cb724142b31d572abd676d9b7243d3905bf8b3f 3307302 screenshots/5.png",
+    "06be1279b076c010a0d5a8738d4c3548f7162dc8870a65563370af7f2364a0fe 1197190 screenshots/5.png",
 ]
 thumbnails = [
     "2224fe8ae43ecf2b0689e128a53f3582c66a74d214b863b5a3f20c2ae175db32 161447 1.png",
     "c90546be9df479d2091ac9538f1f8248d38d73ba114e00bdd93444f7bef08543 126873 2.png",
     "25a1f8d20e8b277eae4bf7df52442124bbb2c5cdd2b96c0a511c1043a5373539 120201 3.png",
     "feaacd2a9754a9499fe038cc5ab09bf310743d65f026b8ee1857ade065ed492a 92367 4.png",
-    "d7f8b00fa36eed175a5222e475750b53148ecffbe822fe5420dc371e56750bdc 130973 5.png",
+    "1de9ce05d74cd98c7b68965bd4d524c7d5b3fe77266c3fd0f229facf14aeb32d 187858 5.png",
+]
+more_screenshots = [
+    "c359dc1a0fd316cbf6ea98f0971827622e6ce8a95065208850375c240d2e906e 985627 screenshots/6.png",
+    "0b2b7972fdcad26bb5da45a28650a6d353e41481e105319578fc028c8b77014c 457912 screenshots/7.png",
+    "307db73b7b60cb61b91a2bd0b21cb887f9806d959ac5badd2163f400fca33fa0 546311 screenshots/8.png",
+    "dbfb12317fac3751cbce8bfe37cf0644b97ed2d1d15b28fd30766309519c57f1 915603 screenshots/9.png",
+    "c35114d076efe8af27b7a847ea6e9f7f2b2a8917067e57714c2095e91a7f546b 672724 screenshots/10.png",
+]
+more_thumbnails = [
+    "d2a1eff0a94600ccacbd4bfdf4bfc8c50df8ee94358bbbc41954c8d5f1beaae6 150109 6.png",
+    "b83e4cd79d29546e083a82421249f0d5919eef8edede5a2d32bfe9afdce393d3 66480 7.png",
+    "32922a5f12edb3f0d9b4e40f52e9c268046b5663189be18c776fae942bace225 70850 8.png",
+    "00d8368783e1cfdacbe6d11ef7115b2621cc49018d2279b3e7245406e71e7746 113095 9.png",
+    "9c14cfee2e2b530f18bdffa5927f06bf542533b270fe69788b2d694cadd9dafc 80555 10.png",
 ]
 
 [newer_packs.Ribera]
@@ -149,15 +164,15 @@ files = [
     "02ab81b7d60380d01f279fe68b7a2037c1c4ecccd39f14101197a1478995dab9 352 passes/60_bloom_up.frag",
     "b3fd5801c74a75ed1827a23cb3f1ae11aa57217398e79c0d06f9d31d515bb50a 1287 passes/90_final.frag",
     "d7f80f774d87536d4f4f15bdfc578d69da32cfd56487675821c0032ae6471b93 1809 README.txt",
-    "b359fa89631a100baeddef5cdf6afc0b21780fd632ed9aaeadeb0d69edad1572 1033814 screenshots/1.png",
-    "9cd03d6314daa8350dacd2c8899b01b729f75b464fee004e4e7ecaa670f26d4b 1050059 screenshots/2.png",
-    "33a62c4d3f515706f441021f67e34f24a9785998d86dc8ea27d659567e0c7359 1172019 screenshots/3.png",
-    "46a50cae8a84f672f7aabdbed9424215adfbc635cfd24c27f313182bd8500b58 1036500 screenshots/4.png",
     "2d4615e17d9f8b66d6c3c01acc41c90575bfe22a106eb63aa55f92074c72fa1a 886 sounds/LICENSE.txt",
     "ff7a5a7735650c2e337ae45afd49ff0e68bf4ad597bd23c0a59fabcaec3631f6 701254 sounds/rain.ogg",
     "f138c31056cb3fe420ab24625054b39f79ed237d1fe907dea51db0c71b13ac00 144684 sounds/thunder_far.ogg",
     "8d42ecd0eddf004ee0b4cd0bb8ca21c77edca382f5f63fe532853e6422c19589 78438 sounds/thunder_near.ogg",
     "ac53b1bde6f97d39f36cddb87872787b48146b20f34f3592eae677801405c3f5 473506 sounds/wind_storm.ogg",
+    "b359fa89631a100baeddef5cdf6afc0b21780fd632ed9aaeadeb0d69edad1572 1033814 screenshots/1.png",
+    "9cd03d6314daa8350dacd2c8899b01b729f75b464fee004e4e7ecaa670f26d4b 1050059 screenshots/2.png",
+    "33a62c4d3f515706f441021f67e34f24a9785998d86dc8ea27d659567e0c7359 1172019 screenshots/3.png",
+    "46a50cae8a84f672f7aabdbed9424215adfbc635cfd24c27f313182bd8500b58 1036500 screenshots/4.png",
 ]
 thumbnails = [
     "f2b3db3e71a4400061594b4dfa3567fee82579bda14cfa20a08a67a50d1dce57 108614 1.png",
@@ -201,15 +216,15 @@ files = [
     "02ab81b7d60380d01f279fe68b7a2037c1c4ecccd39f14101197a1478995dab9 352 passes/60_bloom_up.frag",
     "97f4c418f56fe81d91c3ee0544258409bda7eedb0b9eef7581083c4ed0724a37 1282 passes/90_final.frag",
     "50b6f9367bafd668134a9d20f5e504293c3cf7e5cc07c609dcc3f400049e62a6 433 README.txt",
-    "e3d72b4ca2e6c762eaf29349210cbdafaa2fce5dd554f7a2132ef24f19ef08c4 1229407 screenshots/screenshot_20261010_151545.png",
-    "223cb9998191d8feb55b56a21b62418105462b9a511ce212e6cf7c8d9af26cd2 1174834 screenshots/screenshot_20261010_151709.png",
-    "1e20c1f0aadec01771c781dba3f061d3daad39fda0fd19186f6a0a0958632dab 1214997 screenshots/screenshot_20261010_151733.png",
-    "7b9a3252ba1a53b78978de7f766987ebf05166b4f21dba3a915816325cd29b28 1233739 screenshots/screenshot_20261010_151927.png",
     "a45db4f8ce80017973bb1fedce65be96a75435274d9ec313cb4025fa72152db2 853 sounds/LICENSE.txt",
     "ff7a5a7735650c2e337ae45afd49ff0e68bf4ad597bd23c0a59fabcaec3631f6 701254 sounds/rain.ogg",
     "f138c31056cb3fe420ab24625054b39f79ed237d1fe907dea51db0c71b13ac00 144684 sounds/thunder_far.ogg",
     "8d42ecd0eddf004ee0b4cd0bb8ca21c77edca382f5f63fe532853e6422c19589 78438 sounds/thunder_near.ogg",
     "ac53b1bde6f97d39f36cddb87872787b48146b20f34f3592eae677801405c3f5 473506 sounds/wind_storm.ogg",
+    "e3d72b4ca2e6c762eaf29349210cbdafaa2fce5dd554f7a2132ef24f19ef08c4 1229407 screenshots/screenshot_20261010_151545.png",
+    "223cb9998191d8feb55b56a21b62418105462b9a511ce212e6cf7c8d9af26cd2 1174834 screenshots/screenshot_20261010_151709.png",
+    "1e20c1f0aadec01771c781dba3f061d3daad39fda0fd19186f6a0a0958632dab 1214997 screenshots/screenshot_20261010_151733.png",
+    "7b9a3252ba1a53b78978de7f766987ebf05166b4f21dba3a915816325cd29b28 1233739 screenshots/screenshot_20261010_151927.png",
 ]
 thumbnails = [
     "9e1b3d9ee1281dfaa1bc773288fe1d3d5a0654c05a712c061b19d214d33e893f 115891 screenshot_20261010_151545.png",

@@ -9,7 +9,7 @@
 #ifndef AURORA_SHADOWS
 #define AURORA_SHADOWS
 
-#include "common.glsl"
+#include "end.glsl"
 
 vec2 vogel(int i, int n, float rot)
 {
@@ -66,6 +66,8 @@ float softShadow(vec3 playerPos, vec3 normal, float lightSize)
 {
 	if (!prisma.shadowAvailable || !options.shadows)
 		return 1.0;
+	if (inEnd())
+		return eyeShadow(playerPos, normal);
 	float rot = ign(gl_FragCoord.xy) * TAU;
 	float b = prisma.shadowBlend;
 	float latest = b > 0.001 ? pcss(shadowTex, prisma.shadowMatrix, playerPos, normal, lightSize, rot) : 0.0;
@@ -80,6 +82,8 @@ float hardShadow(vec3 playerPos)
 {
 	if (!prisma.shadowAvailable || !options.shadows)
 		return 1.0;
+	if (inEnd())
+		return eyeShadow(playerPos, vec3(0.0));
 	vec3 sc = (prisma.shadowMatrix * vec4(playerPos, 1.0)).xyz;
 	float lit = 1.0;
 	if (sc.z < 1.0 && onScreenUv(sc.xy))

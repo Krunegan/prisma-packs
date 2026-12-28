@@ -9,6 +9,7 @@
 #define AURORA_ATMOSPHERE
 
 #include "common.glsl"
+#include "end.glsl"
 
 // ---- Palette ------------------------------------------------------------------
 
@@ -132,7 +133,21 @@ Atmos atmosState()
 	float clear = 1.0 - a.overcast;
 	a.directShare = moon ? mix(0.2, 0.55, clear) : mix(0.2, 0.74, clear * clear) * a.sunUp;
 
-	if (prisma.skyHidden) {
+	if (inEnd()) {
+		vec3 p = endPoint(prisma.cameraPosition);
+		float near = nearStorm(p);
+		vec3 to = vec3(0.0, EYE_HEIGHT, 0.0) - p;
+		a.sunDir = to / max(length(to), 1.0);
+		a.moonDir = -a.sunDir;
+		a.lightDir = a.sunDir;
+		a.sunUp = a.day = a.golden = a.night = a.overcast = 0.0;
+		a.sunTop = a.sunLight = a.directLight = EYE_LIGHT * eyeLight(p) * near;
+		a.moonLight = vec3(0.0);
+		a.zenith = mix(VOID_SHADE, STORM_SHADE * 1.6, near);
+		a.horizon = a.horizonAway = a.zenith * 1.4;
+		a.ambient = endAmbient(p, vec3(0.0)) * 0.5;
+		a.directShare = 0.0;
+	} else if (prisma.skyHidden) {
 		// No sky: the dome takes the place's colour, the glow is the only outside light
 		vec3 place = placeColour();
 		float glow = options.horizon_glow;
@@ -217,6 +232,8 @@ vec3 hiddenDome(Atmos a, vec3 dir)
 
 vec3 skyDome(Atmos a, vec3 dir)
 {
+	if (inEnd())
+		return endSky(dir);
 	if (prisma.skyHidden)
 		return hiddenDome(a, dir);
 	float up = max(dir.y, 0.0);
@@ -302,7 +319,7 @@ vec3 northernLights(Atmos a, vec3 dir, float jitter, int steps)
 vec3 skyBodies(Atmos a, vec3 dir)
 {
 	vec3 col = vec3(0.0);
-	if (prisma.skyHidden)
+	if (prisma.skyHidden || inEnd())
 		return col;
 	// The sun: a round disc, soft at the limb
 	float c = dot(dir, a.sunDir);
@@ -355,7 +372,7 @@ vec3 horizonClamp(vec3 dir)
 // Where to look past the view: the horizon row, or `dir` under a hidden sky
 vec3 farDirection(vec3 dir)
 {
-	return prisma.skyHidden ? dir : horizonClamp(dir);
+	return prisma.skyHidden || inEnd() ? dir : horizonClamp(dir);
 }
 
 // The same for the colour of the void: the glow of the sun and the moon stays
@@ -363,7 +380,7 @@ vec3 farDirection(vec3 dir)
 vec3 farGlow(Atmos a, vec3 dir)
 {
 	vec3 far = farDirection(dir);
-	if (prisma.skyHidden || dir.y >= 0.0)
+	if (prisma.skyHidden || inEnd() || dir.y >= 0.0)
 		return far;
 	vec2 axis = a.sunDir.xz / max(length(a.sunDir.xz), 1e-4);
 	float along = clamp(dot(far.xz, axis), -1.0, 1.0) * (1.0 - smoothstep(0.0, 0.25, -dir.y));
@@ -374,6 +391,8 @@ vec3 farGlow(Atmos a, vec3 dir)
 // The background along `dir`, without the sun, moon, stars or clouds
 vec3 background(Atmos a, vec3 dir)
 {
+	if (inEnd())
+		return endSky(dir);
 	// Under a hidden sky what fades into Luanti's fog fades into the dark of
 	// the place, not into the glow (it would show through walls)
 	if (prisma.skyHidden)

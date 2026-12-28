@@ -67,7 +67,7 @@ vec3 skyWithClouds(Atmos a, vec3 dir)
 {
 	vec4 c = cloudsAt(texcoord);
 	// (under a hidden sky the dome continues below the horizon)
-	vec3 behind = dir.y >= 0.0 || prisma.skyHidden ? skyColor(a, dir) : background(a, dir);
+	vec3 behind = dir.y >= 0.0 || prisma.skyHidden || inEnd() ? skyColor(a, dir) : background(a, dir);
 	return behind * (1.0 - c.a) + c.rgb;
 }
 

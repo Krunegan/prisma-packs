@@ -19,6 +19,8 @@ vec4 fogAt(vec2 uv, float fogDist)
 	float weight = 0.0;
 	vec4 closest = vec4(0.0, 0.0, 0.0, 1.0);
 	float best = 1e9;
+	// Wider in the storm of the End, which is soft, so its dither does not show
+	float narrow = inEnd() && !underwater() ? 0.35 : 1.2;
 	// Potato: only the 2 x 2 texels around the pixel
 	const int lo = FOG_UPSAMPLE > 0 ? -1 : 0;
 	const int hi2 = FOG_UPSAMPLE > 0 ? 2 : 1;
@@ -28,7 +30,7 @@ vec4 fogAt(vec2 uv, float fogDist)
 			vec2 dt = unpackFog(s.a);
 			float diff = abs(dt.x - fogDist);
 			vec2 off = vec2(float(x), float(y)) - f;
-			float w = exp(-dot(off, off) * 1.2) * exp(-diff / (0.03 * fogDist + 0.25));
+			float w = exp(-dot(off, off) * narrow) * exp(-diff / (0.03 * fogDist + 0.25));
 			sum += vec4(s.rgb, dt.y) * w;
 			weight += w;
 			if (diff < best) {

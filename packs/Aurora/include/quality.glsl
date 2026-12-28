@@ -122,6 +122,26 @@
 // through all of the world grid. GLASS_NODES: how far the panes of stained glass have sharp edges on
 // what the sun reaches through them
 
+// The storm of the End: steps along each ray, and octaves of its noise
+#if PROFILE == PROFILE_POTATO
+#define END_STEPS 14
+#define END_DETAIL 2
+#elif PROFILE == PROFILE_LOW
+#define END_STEPS 20
+#define END_DETAIL 2
+#elif PROFILE == PROFILE_MEDIUM
+#define END_STEPS 40
+#define END_DETAIL 4
+#elif PROFILE == PROFILE_HIGH
+#define END_STEPS 56
+#define END_DETAIL 4
+#else
+#define END_STEPS 80
+#define END_DETAIL 4
+#endif
+
+#define END_HISTORY 0.94
+
 // Fog upsampling: 4 x 4 nearest texels (1) or 2 x 2 (0)
 #ifndef FOG_UPSAMPLE
 #define FOG_UPSAMPLE 1

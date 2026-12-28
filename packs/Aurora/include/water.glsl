@@ -123,6 +123,8 @@ vec4 traceReflection(vec3 view, vec3 r, float jitter, out float hitDist)
 // The haze between a reflecting surface and what it reflects
 vec3 hazeOnReflection(Atmos a, vec3 color, vec3 world, vec3 dirWorld, float dist)
 {
+	if (inEnd())
+		return color;
 	FogParams f = fogParams(a);
 	float od = fogDepth(f, world, dirWorld, dist);
 	float T = exp(-od);

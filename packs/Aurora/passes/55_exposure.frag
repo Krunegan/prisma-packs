@@ -24,6 +24,8 @@ float targetExposure(Atmos a)
 		}
 	float average = exp2(sum / weight);
 	float ev = log2(0.16 / max(average, 1e-4)) * 0.5;
+	if (inEnd())
+		return clamp(ev * 0.5, -0.5, 0.35);
 	return clamp(ev, -1.5, mix(1.4, 0.8, a.night));
 }
 

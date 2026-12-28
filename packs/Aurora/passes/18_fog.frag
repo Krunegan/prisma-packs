@@ -30,8 +30,8 @@ void main()
 	float fogDist = dist;
 	// Atmosphere off, or a hidden sky without a shadow map: no march, only
 	// the fade of land past Luanti's fog (and lamp haze underground)
-	bool hidden = prisma.skyHidden;
-	if (!inWater && (!options.atmosphere || (hidden && !prisma.shadowAvailable))) {
+	bool hidden = prisma.skyHidden, storm = inEnd() && !inWater;
+	if (!inWater && !storm && (!options.atmosphere || (hidden && !prisma.shadowAvailable))) {
 		float clarity = sky ? 1.0 : prismaLuantiFogClarity(dist);
 		vec3 behind = clarity < 0.999 ? background(a, dir) * (1.0 - clarity) : vec3(0.0);
 		if (prisma.skyHidden && !sky)
@@ -43,7 +43,13 @@ void main()
 	vec4 now;
 	if (inWater)
 		now = underwaterAlong(a, dir, dist, jitter);
-	else if (sky)
+	else if (storm) {
+		now = endAlong(dir, dist, jitter, END_STEPS);
+		// Land that fades out of Luanti's fog fades into the storm
+		float clarity = sky ? 1.0 : prismaLuantiFogClarity(dist);
+		if (clarity < 0.999)
+			now = mix(endAlong(dir, SKY_FOG_DIST, jitter, END_STEPS), now, clarity);
+	} else if (sky)
 		// Below the horizon: the horizon row's haze
 		now = fogAlong(a, farDirection(dir), farGlow(a, dir), SKY_FOG_DIST, true, jitter);
 	else {
@@ -65,7 +71,7 @@ void main()
 		float expected = sky ? SKY_FOG_DIST : (inWater ? min(moved, 200.0) : moved);
 		if (history.a > 0.0 && abs(h.x - expected) < 0.05 * expected + 0.3) {
 			vec4 past = vec4(clampHistory(vec4(history.rgb, 1.0), vec4(now.rgb, 1.0)).rgb, h.y);
-			now = mix(now, past, HISTORY_KEEP);
+			now = mix(now, past, storm ? END_HISTORY : HISTORY_KEEP);
 		}
 	}
 	fragColor = vec4(now.rgb, packFog(fogDist, now.a));

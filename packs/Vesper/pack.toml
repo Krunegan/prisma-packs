@@ -4,9 +4,9 @@
 # a sepia grade.
 
 name = "Vesper"
-description = "Cinematic and moody: volumetric fog with light shafts, dark storm clouds, a sepia film grade, soft shadows, dynamic weather with rain and thunder, mirror water and deep blue nights."
+description = "Cinematic and moody, with volumetric fog, light shafts, dark storm clouds and the sepia look of an old film. The weather changes as you play, bringing rain and thunder, water mirrors the world, and nights turn a deep blue."
 author = "Flay Krunegan"
-version = "1.0.2"
+version = "1.0.3"
 api = 1
 license = "GPL-3.0-or-later AND CC-BY-4.0 AND CC0-1.0"
 
@@ -123,7 +123,7 @@ type = "choice"
 values = ["off", "low", "medium", "high", "ultra"]
 default = "high"
 group = "Quality"
-description = "Steps of the light-shaft fog, the heaviest effect. Off: a flat fog without shafts (much faster). If it runs slowly, lower this first, then the clouds, the shadows, the reflections and the occlusion."
+description = "Quality of the volumetric fog and light shafts, the most demanding effect. Lower this first if the game runs slowly. Off uses a simple, much faster fog without light shafts."
 
 [options.cloud_quality]
 label = "Clouds"
@@ -138,7 +138,7 @@ type = "choice"
 values = ["low", "medium", "high", "ultra"]
 default = "high"
 group = "Quality"
-description = "Samples of the soft shadows. Low: fixed soft edges; medium and up: edges that sharpen near what casts them (PCSS)."
+description = "Quality of the soft shadows. Low gives them all the same soft edge; from Medium up, edges are sharper close to whatever casts the shadow (PCSS)."
 
 [options.shadow_resolution]
 label = "Shadow resolution"
@@ -160,14 +160,14 @@ type = "choice"
 values = ["sky only", "low", "medium", "high"]
 default = "high"
 group = "Quality"
-description = "Screen-space reflections on the water and the puddles. Sky only: they reflect just the sky and the clouds."
+description = "Screen-space reflections on water and puddles. With Sky only, they reflect just the sky and clouds."
 
 [options.contact_shadows]
 label = "Contact shadows"
 type = "bool"
 default = true
 group = "Quality"
-description = "Fine shadows traced on screen, where the shadow map is too coarse: small gaps, plants, the base of walls."
+description = "Adds fine shadows that are too small for the shadow map, such as those in narrow gaps, around plants and at the base of walls."
 
 # ---- Atmosphere ------------------------------------------------------------------
 
@@ -179,7 +179,7 @@ min = 0.0
 max = 0.05
 step = 0.0005
 group = "Atmosphere"
-description = "How thick the air is. It swallows the distance and carries the light shafts. Rain and storms thicken it."
+description = "How thick the air is. Haze hides the distance and makes light shafts visible. Rain and storms make it thicker."
 
 [options.fog_height]
 label = "Fog height"
@@ -189,7 +189,7 @@ min = -40.0
 max = 200.0
 step = 2.0
 group = "Atmosphere"
-description = "World height (nodes) below which the mist gathers and the haze is thickest; both thin out above it."
+description = "Height in the world, in nodes, below which mist gathers and the haze is thickest. Both thin out above it."
 
 [options.fog_falloff]
 label = "Haze falloff"
@@ -199,7 +199,7 @@ min = 0.005
 max = 0.15
 step = 0.005
 group = "Atmosphere"
-description = "How fast the haze thins out with height. Low: a thick sky-high haze; high: clear air above the valleys."
+description = "How quickly the haze thins out with height. Low values fill the sky with thick haze; high values leave clear air above the valleys."
 
 [options.mist]
 label = "Mist banks"
@@ -209,7 +209,7 @@ min = 0.0
 max = 1.0
 step = 0.05
 group = "Atmosphere"
-description = "Banks of thick mist drifting through the low ground, below the fog height. Thicker at dawn, at night and in the rain. 0 = none."
+description = "Banks of thick mist that drift over low ground, below the fog height. They're thicker at dawn, at night and in the rain. 0 turns them off."
 
 [options.shafts]
 label = "Light shafts"
@@ -219,7 +219,7 @@ min = 0.0
 max = 3.0
 step = 0.05
 group = "Atmosphere"
-description = "How much the fog lights up towards the sun: the beams through trees, windows and the gaps in the clouds."
+description = "Strength of the light shafts that shine through trees, windows and gaps in the clouds."
 
 [options.sky_haze]
 label = "Horizon haze"
@@ -229,7 +229,7 @@ min = 0.0
 max = 1.0
 step = 0.05
 group = "Atmosphere"
-description = "The distance melts into the sky. 0 = the horizon stays sharp."
+description = "Blends the distance into the sky. 0 keeps the horizon sharp."
 
 # ---- Weather ---------------------------------------------------------------------
 
@@ -239,17 +239,17 @@ type = "choice"
 values = ["dynamic", "clear", "overcast", "rain", "storm"]
 default = "dynamic"
 group = "Weather"
-description = "Dynamic: the weather changes by itself every few minutes, from clear to overcast, rain and thunderstorms."
+description = "With Dynamic, the weather changes every few minutes, from clear skies to overcast, rain and thunderstorms."
 
 [options.weather_cycle]
-label = "Weather changes (minutes)"
+label = "Weather duration (minutes)"
 type = "float"
 default = 6.0
 min = 1.0
 max = 30.0
 step = 0.5
 group = "Weather"
-description = "How long a spell of weather lasts, roughly, with dynamic weather."
+description = "Roughly how long each spell of weather lasts when Weather is set to Dynamic."
 
 [options.rain_amount]
 label = "Rain"
@@ -259,7 +259,7 @@ min = 0.0
 max = 1.5
 step = 0.05
 group = "Weather"
-description = "How hard it rains when it rains."
+description = "How heavy the rain is."
 
 [options.rain_streaks]
 label = "Rain streaks"
@@ -278,7 +278,7 @@ min = 0.0
 max = 1.0
 step = 0.05
 group = "Weather"
-description = "Slants the rain and pushes the clouds and the mist."
+description = "Slants the rain and moves the clouds and mist."
 
 [options.puddles]
 label = "Puddles"
@@ -288,7 +288,7 @@ min = 0.0
 max = 1.0
 step = 0.05
 group = "Weather"
-description = "Where the wet ground gathers water that reflects the world."
+description = "Water collects on wet ground and reflects the world."
 
 [options.lightning]
 label = "Lightning"
@@ -304,7 +304,7 @@ min = 0.0
 max = 2.0
 step = 0.05
 group = "Weather"
-description = "Rain, wind and thunder. 0 = silent."
+description = "Volume of the rain, wind and thunder. 0 mutes them."
 
 # ---- Clouds ----------------------------------------------------------------------
 
@@ -316,7 +316,7 @@ min = 0.0
 max = 1.0
 step = 0.01
 group = "Clouds"
-description = "How much of the sky the clouds cover in fair weather. Rain and storms cover more."
+description = "How much of the sky is covered by clouds in fair weather. Rain and storms add more."
 
 [options.cloud_height]
 label = "Height"
@@ -353,7 +353,7 @@ min = 0.0
 max = 1.0
 step = 0.05
 group = "Clouds"
-description = "Heavy, dark clouds with bright edges, like before a storm. 0 = light, white clouds."
+description = "Heavy, dark clouds with bright edges, like the sky before a storm. 0 gives light, white clouds."
 
 [options.cloud_speed]
 label = "Speed"
@@ -372,7 +372,7 @@ min = 0.0
 max = 1.0
 step = 0.05
 group = "Clouds"
-description = "The clouds shade the ground and the fog as they pass."
+description = "Clouds shade the ground and the fog as they pass."
 
 # ---- Light -----------------------------------------------------------------------
 
@@ -393,7 +393,7 @@ min = 0.2
 max = 2.0
 step = 0.05
 group = "Light"
-description = "The soft light of the sky that fills the shadows. Low: deep, contrasty shadows."
+description = "Soft light from the sky that fills the shadows. Low values give deep, high-contrast shadows."
 
 [options.night_darkness]
 label = "Night darkness"
@@ -403,7 +403,7 @@ min = 0.0
 max = 1.0
 step = 0.05
 group = "Light"
-description = "How dark the nights are. The moon still lights them a deep blue."
+description = "How dark the nights are. The moon still casts a deep blue light."
 
 [options.moon_blue]
 label = "Blue moonlight"
@@ -431,7 +431,7 @@ min = 0.0
 max = 1.0
 step = 0.05
 group = "Light"
-description = "The light of torches fades faster with distance: hot pools of light and dark corners. 0 = Luanti's even light."
+description = "How quickly torchlight fades with distance, leaving hot pools of light and dark corners. 0 uses Luanti's even lighting."
 
 [options.torch_warmth]
 label = "Torch warmth"
@@ -459,7 +459,7 @@ min = 0.0
 max = 3.0
 step = 0.05
 group = "Light"
-description = "Glowing blocks (lava, lamps, portals...) tint their surroundings and the fog with their colour."
+description = "Glowing blocks, such as lava, lamps and portals, tint the fog and their surroundings with their own colour."
 
 [options.foliage]
 label = "Leaf translucency"
@@ -469,7 +469,7 @@ min = 0.0
 max = 2.0
 step = 0.05
 group = "Light"
-description = "The sun shines through leaves and grass seen against it."
+description = "Sunlight glows through leaves and grass when you look towards the sun."
 
 # ---- Shadows ---------------------------------------------------------------------
 
@@ -487,7 +487,7 @@ min = 0.0
 max = 4.0
 step = 0.05
 group = "Shadows"
-description = "Size of the sun as seen from the ground: the bigger, the softer the shadows grow away from what casts them. Overcast skies soften them more."
+description = "Apparent size of the sun. Higher values make shadows blur more the farther they fall from whatever casts them. Overcast skies soften them further."
 
 [options.shadow_distance]
 label = "Distance"
@@ -535,7 +535,7 @@ min = 0.0
 max = 1.0
 step = 0.05
 group = "Water"
-description = "Dark, brownish water that hides its bottom."
+description = "Dark, brownish water that hides the bottom."
 
 [options.water_waves]
 label = "Waves"
@@ -574,7 +574,7 @@ min = 0.0
 max = 1.0
 step = 0.05
 group = "Image"
-description = "The warm, old-photograph tone of the image. Night blues and torch light keep some of their colour."
+description = "Gives the image the warm tone of an old photograph. Night blues and torchlight keep some of their colour."
 
 [options.saturation]
 label = "Saturation"
@@ -602,14 +602,14 @@ min = -3.0
 max = 3.0
 step = 0.1
 group = "Image"
-description = "In stops: +1 = twice as bright."
+description = "Image brightness in stops. +1 is twice as bright."
 
 [options.auto_exposure]
 label = "Eye adaptation"
 type = "bool"
 default = true
 group = "Image"
-description = "The eye adjusts slowly to dark caves and bright skies (within limits: nights stay dark)."
+description = "Brightness adjusts gradually as you move between dark caves and bright skies. Nights stay dark."
 
 [options.bloom]
 label = "Bloom"
@@ -619,7 +619,7 @@ min = 0.0
 max = 0.6
 step = 0.01
 group = "Image"
-description = "The soft glow around the sun, the sky and the lights, spread wide by the thick air."
+description = "A soft glow around the sun, the sky and lights, spread wide by the thick air."
 
 [options.black_lift]
 label = "Faded blacks"
@@ -656,11 +656,11 @@ min = 0.0
 max = 1.0
 step = 0.05
 group = "Image"
-description = "A faint colour fringe towards the edges of the image, like an old lens."
+description = "Adds faint colour fringes towards the edges of the image, like an old lens."
 
 [options.letterbox]
-label = "Cinema bars"
+label = "Cinematic bars"
 type = "bool"
 default = false
 group = "Image"
-description = "Black bars for a 2.39:1 cinema frame."
+description = "Adds black bars for a cinematic 2.39:1 frame."

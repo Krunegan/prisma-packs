@@ -1,0 +1,51 @@
+// SPDX-FileCopyrightText: 2026 Flay Krunegan
+// SPDX-License-Identifier: GPL-3.0-or-later
+#prisma target sunField
+#prisma catchup 64
+#prisma group 16 16 16
+// The sun that gets to each node, dyed by the glass on its way, and how open
+// the sky is there. One node of every 64 at a time: the sun hardly moves
+#include "nodes.glsl"
+layout(local_size_x = 4, local_size_y = 4, local_size_z = 4) in;
+
+vec4 reaching(ivec3 texel)
+{
+	vec4 node = texelFetch(worldTex, texel, 0);
+	int kind = worldKindOf(node);
+	if (kind == PRISMA_CELL_SOLID || worldDarkOf(node) || !prisma.sunAvailable)
+		return vec4(0.0);
+	vec3 at = vec3(worldCellOf(texel));
+	vec4 sun = prisma.lightDirection.y > 0.02 ? lightAlong(at, prisma.lightDirection, 200.0) : vec4(0.0);
+	float sky = 0.36 * lightAlong(at, vec3(0.0, 1.0, 0.0), 64.0).a;
+	for (int i = 0; i < 4; i++) {
+		vec2 side = vec2(i < 2 ? i * 2 - 1 : 0, i < 2 ? 0 : i * 2 - 5) * 0.707;
+		sky += 0.16 * lightAlong(at, vec3(side.x, 0.707, side.y), 90.0).a;
+	}
+	if (kind == PRISMA_CELL_TRANSLUCENT)
+		sun.rgb *= glassDye(node.rgb * node.rgb, true);
+	return vec4(sun.rgb * sun.a, sky);
+}
+
+void main()
+{
+	ivec3 size = ivec3(prisma.worldSize), first = prismaVoxel * 4;
+	if (!options.colored_light || any(greaterThanEqual(first, size)))
+		return;
+	ivec3 before = ivec3(prisma.prevWorldOrigin);
+	if (ivec3(prisma.worldOrigin) != before)
+		for (int k = 0; k < 64; k++) {
+			ivec3 texel = first + ivec3(k & 3, (k >> 2) & 3, k >> 4), cell = worldCellOf(texel);
+			if (any(lessThan(cell, before)) || any(greaterThanEqual(cell, before + size)))
+				imageStore(prismaImage, texel, vec4(0.0));
+		}
+	bool jumped = stateAt(LAST_SUN).a < 8.0 && prisma.worldAge > 200.0;
+	int parts = prisma.worldAge > 200.0 ? SUN_PARTS[options.profile] : 1;
+	if (!jumped && ((first.z >> 2) + prisma.frameCounter) % parts != 0)
+		return;
+	int turn = (prisma.frameCounter / parts * 13 + first.x * 3 + first.y * 5 + first.z * 11) & 63;
+	for (int k = 0; k < (jumped ? 8 : 1); k++) {
+		int n = jumped ? (prisma.frameCounter & 7) * 8 + k : turn;
+		ivec3 texel = first + ivec3(n & 3, (n >> 2) & 3, n >> 4);
+		imageStore(prismaImage, texel, reaching(texel));
+	}
+}

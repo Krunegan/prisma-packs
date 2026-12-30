@@ -3,10 +3,10 @@ format = 1
 
 [packs.Aurora]
 name = "Aurora"
-version = "0.5.0"
+version = "0.5.1"
 author = "Flay Krunegan"
 license = "GPL-3.0-or-later AND CC-BY-4.0 AND CC0-1.0"
-description = "Bright and natural: a deep blue sky with white volumetric clouds, sunbeams through the leaves, soft shadows, glowing foliage, sparkling mirror water and warm lanterns at night. With Prisma 1.1, lamps shine in their own colour, stained glass paints the floor and sunlit walls light the shade; with Prisma 1.2, metal, gems, ice and glass mirror the world; with Prisma 1.3, water is clear and deep, bricks, boards and cobbles have relief, and a violet storm turns over the End of Mineclonia and VoxeLibre. Potato to Ultra profiles."
+description = "Bright and natural, with a deep blue sky, white volumetric clouds, sunbeams through the leaves and soft shadows. Water sparkles and mirrors the landscape, lamps shine in their own colours, and stained glass casts coloured light across the floor. Metal, gems and ice reflect their surroundings, bricks and cobblestone have real depth, and a violet storm swirls over the End in Mineclonia and VoxeLibre. Profiles range from Potato to Ultra. Some effects require Prisma 1.3."
 files = [
     "841a1733e14d8112aba7e8d64b72585de2bbce231ba5dec4ad8a5e71e0a0caa9 15928 include/atmosphere.glsl",
     "87a30c389544163faa519b28f0e98f71544af668f2347aefbd4422017319f5a2 6212 include/clouds.glsl",
@@ -27,7 +27,7 @@ files = [
     "b9a3238e07eee3f8807c5bd1a0dc641a58c4027ce7198650388b42d01682d99e 4686 include/spread.glsl",
     "d99f43845aaa6dc20bf001021923a668de8643174806b69fc9adf954bd011b27 6516 include/water.glsl",
     "ee8221f98d92a6091eb8487f66e6205101a4824b4c18acdaaf4a37f45f6a4ae7 35167 LICENSE.txt",
-    "6dddf89c9e188907b7d646923df23cbbbde29e6842f159e517f330689503c77f 16533 pack.toml",
+    "adaa170427e18c1c6d51b03caa8530454cb9bcbbafdce3a8ad890d27f7298588 16409 pack.toml",
     "a9eca1caeb85c2d697527de69f6e6a32d1869942a69e51344c139c32c1d4d1dd 4991 passes/02_maps.frag",
     "0c49d46c4774a71fda26ab54ad367726458c02a4c0408b78332b7193f9c1a976 2709 passes/03_sun.comp",
     "d290fda6e16189942e35ab3afc0f9e99d1360c8d47977b9f282396b585efbf9c 1173 passes/04_lamps.comp",
@@ -45,7 +45,7 @@ files = [
     "b785135a22dcb89665e5ccad12fdb3b161b17e4929232357fa7400b190f1ebcb 752 passes/58_bloom_last.frag",
     "02ab81b7d60380d01f279fe68b7a2037c1c4ecccd39f14101197a1478995dab9 352 passes/60_bloom_up.frag",
     "ab6c6f493b8b08e29169b8b845f9a6db7dfa41a6c3f133386330a9614c99843f 1043 passes/90_final.frag",
-    "783f4260e63c89e018345fc9fc3499ad0fe92f3b53fec9ed137dcf59f55c259c 2518 README.txt",
+    "8141fcf9c4fcf3f2bd91f07ab0abdcd65a1d9901bd1a4b703d0b2b3ba87e0082 2705 README.txt",
     "1162d349055008400b9f1ee133b0a16026fda8c98f0556b29986875e9ad53b8a 1268517 screenshots/1.png",
     "d6e8a7dfbf5267376a81584fd4651a869d510f9d89a9f4b7de6c8a9955d76dd7 1128383 screenshots/2.png",
     "55f06e1ef3bff37e887c171a04af9fbd973fbfc6ec30cbfb6c39b03567d5c0bf 1009124 screenshots/3.png",
@@ -74,12 +74,73 @@ more_thumbnails = [
     "9c14cfee2e2b530f18bdffa5927f06bf542533b270fe69788b2d694cadd9dafc 80555 10.png",
 ]
 
+[packs.AuroraLite]
+name = "Aurora Lite"
+version = "0.1.0"
+author = "Flay Krunegan"
+license = "GPL-3.0-or-later AND CC-BY-4.0 AND CC0-1.0"
+description = "Aurora's look for integrated and low-end graphics, running around three times as fast as the original. It keeps the deep blue sky, white clouds, golden evenings, soft shadows, reflective water, coloured lamps and stained glass, and leaves out the most demanding effects. Includes Low, Medium and High profiles."
+min_prisma = "1.1.0"
+files = [
+    "66bd38e2854ac9cd82a08c2c3efb4e9df72b1a28c648bbbea32e52d556830e4a 232 game/nodes_shader/extend_vertex.glsl",
+    "e8e410e50481732e91cb239850636178d92aa9a216762ac0edc6e5355734e409 1259 game/nodes_shader/patch_fragment.glsl",
+    "84f103ed2b626015413ff8420be8ec832c88f8e64e4940644a5c7edff49e414c 189 game/object_shader/extend_vertex.glsl",
+    "e9cd7600a70f0a422671567a7b6f668bb452b97e21d5b1774f4c3367369918a9 945 game/object_shader/patch_fragment.glsl",
+    "35347c8c0116f658675ae2eb9151359aa92a59afefcb590d0a66e693cbfc8f66 3947 include/air.glsl",
+    "c36d0620294b1b917b5307acaa872b6290510bcdc75a24a9254da3689c2cf06e 2104 include/cloudmap.glsl",
+    "0a09cdb93e156b5fa3ad75c44eab3c697671aed1681d5f1b6deaba6a1091b489 2122 include/clouds.glsl",
+    "e62bc67ed334557209e77566cd813683355d87b0c8625f7e93c5284e79137d88 4197 include/clouds_made.glsl",
+    "1e837ce4202054d72400976e2e66a7dfa92cbb89a005bbe84c1918ff75f69ee8 1170 include/common.glsl",
+    "dadc36d3c38dc2125ddb7f48c97d6436271db05a415edc02114a4d08db9e38d2 4535 include/hour.glsl",
+    "fe0b173593acedde7bdc88e0cdbf9232b20501db0b91d6ebb6b8ae9c9d770117 4484 include/light.glsl",
+    "0383c8773cc6f4e11459a08733cda42f4acf6e0b598d7245db9420eec12ca0b0 759 include/link.glsl",
+    "e9861fe5a2912d09e3faa36e537c58b7f4d1cb7a8a20d33280b59c5e620e2262 3372 include/maps.glsl",
+    "6af625d8b9d2c194cd09c0e699a9ab06e4e87a1f75d8a83b0699a494a96e022f 5734 include/maps_made.glsl",
+    "b9091fce181f1ce5af2cd8f8bcb86fb62113ebaea4a6f584bfca6cb7ffb8055a 2573 include/nodes.glsl",
+    "84f2705117a5a21d9b49b7be0872b97012024dfef429a69fce096d83004edf2f 274 include/quality.glsl",
+    "d48d05183e361f8ab52b7c1290bf46c9f80a4f7b3143ae23d9b06e6883340dbb 2440 include/shadow.glsl",
+    "64dbefb031bae4bfc514e73ed637be108bd1e9411e94279ebdeed237f8420252 1134 include/vertex.glsl",
+    "0888e87d827eda9ae7a1b22ad1c754e48a39ebaa0a1573c64400f8f500b3ad12 6183 include/water.glsl",
+    "12f7ab01b0731ee270983ebb285119f3ca18a2017ad6a6c0cee669fec8198597 35204 LICENSE.txt",
+    "720e9bfd263ac1644228807abf6c2744bbe918e54d1802beb7e3deed5bbc365c 7242 pack.toml",
+    "010efcf15164bcaced64c55bce837444fe1fa574af95bc44f74b7994af26a71d 2046 passes/00_sky.frag",
+    "0bcbe97210cb15342c7aab3ebd4e987ec12e9e1baad000876e46f8dfdda6ada9 1263 passes/01_maps.comp",
+    "92d27b04fee7e4d7c9d335cdacba676795d6f2b1939ebc22ce7113cc813fd291 945 passes/01_maps.frag",
+    "8e16c8a2e496c9750b66cc9309b2d0dd91031fef94717719dd3b21d6ff395535 1133 passes/02_clouds.comp",
+    "7f4356f98f96f412ac0a7f8a9d9aae31abf0a1f3805c0a518d4713bc74a686bb 702 passes/02_clouds.frag",
+    "aba74d86b525884c345733ac56e94923839b40397b50e92442dcae3b3295fedb 2144 passes/03_sun.comp",
+    "98f0cce04ee59247ff8e9afe0ef6b9dbfc72151155441d73612935a01bad2ebc 3503 passes/04_lamps.comp",
+    "3de3b4ea65cfbe025a6eeb2b5d69fa34564c231b2c306cd8ca9e52fb023dbae9 548 passes/20_seen.frag",
+    "f7de56fdecb5e05735810ae5a9efe3daa32f7ea3a8749fd04a0a034755380855 398 passes/40_glow_down.frag",
+    "808f200ed53b5c3d2a9d03ff21a7bd0041500afc894eced8ae1ced41dd118e2d 717 passes/41_glow_up.frag",
+    "168741b356607eb52193dbd151482f84283fb7728fe32f4675414c2031f07da1 2252 passes/90_final.frag",
+    "5b34bf3cab17214a5feeb2e2ab44fd20b964deb054647ef57eceb5f0bc088b56 1291 README.txt",
+    "de351911a329acae9136029873f3cc9851a27fd624b6048517b2faf990af0d84 1361851 screenshots/1.png",
+    "01ea7b7790bea9f523e1b4f0bdf2db1d2b0f0561329f3c062f9b0db0579cfd42 997584 screenshots/2.png",
+    "6ffccfad648751c64dbbd0d9a8858339a5a3faa5038beb6a53655a249e225347 924240 screenshots/3.png",
+    "1ec9b01f0fd394dba5f6e9ed076855c04f215a41792d71526cf5d9a7569bbb4a 1278889 screenshots/4.png",
+    "8edc3326793b36cbba567892972d80e9c44a437c0d9f7bba9dca49f3ac58b287 766594 screenshots/5.png",
+]
+thumbnails = [
+    "8854e022a27437d36f3d1b05bd5b29042d30ff553c5b77a528666182382e4c6a 202695 1.png",
+    "bacf419ff2f8fecdf38e2876008680313f8c45945cac95f0edd4d03d0c2feac6 186221 2.png",
+    "6248eabac505941f3224ddd4405e885be001bcebda2c1096e1e1d378197db8fc 109351 3.png",
+    "f07f8c6336bb74cd1b017ff9e0b6ebfbba46a426e21180928d14a05084412603 219217 4.png",
+    "c11787ccfc02537e59c09b06b5679dbcf74b89ca94f26dcd4de2974fb64275f7 149515 5.png",
+]
+more_screenshots = [
+    "01df3a143e6234b75857571b6cc0e6ec59105856f363eb6b5a062c611a4f2154 1056297 screenshots/6.png",
+]
+more_thumbnails = [
+    "34edf8a2d931ea455cd9dfb3dfd05989bb90284a5a1eef053137f6e397503ce2 150643 6.png",
+]
+
 [newer_packs.Ribera]
 name = "Ribera"
-version = "0.3.3"
+version = "0.3.4"
 author = "Flay Krunegan"
 license = "GPL-3.0-or-later"
-description = "River banks and deep woods: muted greens, dark shade, haze over the water, light through the leaves. Made for the mod of the same name."
+description = "Riverbanks and deep woods, with muted greens, dark shade, haze over the water and light filtering through the leaves. Designed to go with the Ribera mod, but it also works without it."
 min_prisma = "1.3.0"
 files = [
     "b60cc1e856f663356403e288f5718500b87996d48e198dc1a23a17a3991e5ce5 1535 game/nodes_shader/extend_vertex.glsl",
@@ -102,7 +163,7 @@ files = [
     "986f2151c3091c8448cf296ec3e93263d072fd454803f36c2771230db0218614 968 include/tell.glsl",
     "c936064e5f015049ff868598814920b7aed9c024726f8f989792c53c00069567 459 include/wet.glsl",
     "abb06130511deee52dcbaad7d1d7360d9c0b8ba631e2d95c12594d19ff4d2fa6 34972 LICENSE.txt",
-    "62255310a78970dd98a0943f3aa2921c099e9bd4d65f55defc845613a1766297 2823 pack.toml",
+    "978238659e1dbaf49006d6440c4a707e06a7b3bdf15a9cdbf3014919af60a6d5 2875 pack.toml",
     "2c8284eea0c9e16ce806d52660f18d2dafb18849f6ce993d65dc70ada4f97d78 1711 passes/00_sky.frag",
     "ff4ba457fe6e50f1507616bd21595bfe1914718efd9cf5bf816121649a4c7e07 1073 passes/01_noise.comp",
     "ae2fe651fadaf4360e38919571cefdf235f5193a00d7aad72097fe3ac07c5df9 1136 passes/01_puffs.comp",
@@ -115,7 +176,7 @@ files = [
     "98a533ca10b4e9759be7ceeac03f0fcda907fda62cbf66ad683493a22352e656 3108 passes/40_air.frag",
     "ea7578e78eaa335c5e27842e3d8c833fd4c52c0aae0b2492be1067b57656149f 518 passes/50_glow.frag",
     "0746b00f2c247cf0ce921fd000ea7592b7146cd15097cfbd43e7ba7d4bf2e2ec 1981 passes/90_picture.frag",
-    "2d83b0456fe31cd4ee078e47448ec0a426dc3ab5aa4a7f38ad9f822a66b849bb 1072 README.txt",
+    "1be89b80d3497067289a76f4ba1c98ccb6545ac16b53748052eb7ac7e1be56a5 1080 README.txt",
     "2457cf1375cb853a8d2dd78ae503568d86cc3ad00d1fb79ed95e66628d630a3c 1432987 screenshots/1.png",
     "482516a4ad8564b91447e08b5abaa01a1b22f22edd63d2a29fd8fb82f8ec6e57 1126094 screenshots/2.png",
     "628995ba84aad0dff1bffe8a9b638dd7d45accf879324e6b33dab24c00405a5d 1204563 screenshots/3.png",
@@ -130,10 +191,10 @@ thumbnails = [
 
 [packs.Verdigris]
 name = "Verdigris"
-version = "0.2.3"
+version = "0.2.4"
 author = "Flay Krunegan"
 license = "GPL-3.0-or-later AND CC-BY-4.0 AND CC0-1.0"
-description = "An endless night under a glowing green sky: volumetric clouds, a pale moon with soft shadows, volumetric fog with moon shafts, rain and thunder with sounds, deep teal water that mirrors the moon and the shore, wet ground and puddles, warm lights with halos and bloom. The time of day never changes the look."
+description = "An endless night under a glowing green sky. A pale moon shines through heavy clouds and drifting fog, storms roll in with rain and thunder, and warm lamps reflect in wet ground and puddles. Deep teal water mirrors the moon and the shore. It's always night, whatever the time in the game."
 files = [
     "6d6b15fac51240a76e3ac9e4cae74ba120663b708a969e19b4cf588a248b61d0 7537 include/atmosphere.glsl",
     "aac574d037a75dab7cf0103bb2af09356c5e13026c27bde9537dd6fbb0f3f24d 7887 include/clouds.glsl",
@@ -146,7 +207,7 @@ files = [
     "11181eab14668307c54e2aadf0539848ad08a66add3da6856ab981e7cb6db269 8843 include/water.glsl",
     "9cfa1461b10ef298acad1d5ce149cf7faf9f3500950a40d933315b80cd7acbbf 4024 include/weather.glsl",
     "f175477af622a6a364032e321b98a191c0fb78a28e28f61d8ba02888da36ddc1 35053 LICENSE.txt",
-    "f43d62f514f96a6d61c14cc54c37cc4d135b10dc4383db386dac1024a48f2ec3 15833 pack.toml",
+    "66d8792fc0291990ac0f8c562653e09b6fd8124e82a3c3cf6870fc9d893215de 16000 pack.toml",
     "c9fe8960dd7bbc9460ea0275685fbc426cd69232a6603e6a94810e1413567acb 648 passes/00_noise.frag",
     "c348a06524a2371482957281216172a1681a7fce221c13ad5a74a6baebe9854d 5648 passes/02_state.frag",
     "c7ad8b2ef93a093c4c6e2f9f9a6d2592aa216b71574fb8c80488570fba22ed5a 779 passes/08_skymap.frag",
@@ -163,7 +224,7 @@ files = [
     "a33c8e92d080e9146b15d27f8b699480c7148f272e869513001f415ea788fe2e 1241 passes/55_exposure.frag",
     "02ab81b7d60380d01f279fe68b7a2037c1c4ecccd39f14101197a1478995dab9 352 passes/60_bloom_up.frag",
     "b3fd5801c74a75ed1827a23cb3f1ae11aa57217398e79c0d06f9d31d515bb50a 1287 passes/90_final.frag",
-    "d7f80f774d87536d4f4f15bdfc578d69da32cfd56487675821c0032ae6471b93 1809 README.txt",
+    "b64ccc6bdf42bd9de18ad606b77c5263b64a4cfd4c7681d62827f1e609e888cd 1970 README.txt",
     "2d4615e17d9f8b66d6c3c01acc41c90575bfe22a106eb63aa55f92074c72fa1a 886 sounds/LICENSE.txt",
     "ff7a5a7735650c2e337ae45afd49ff0e68bf4ad597bd23c0a59fabcaec3631f6 701254 sounds/rain.ogg",
     "f138c31056cb3fe420ab24625054b39f79ed237d1fe907dea51db0c71b13ac00 144684 sounds/thunder_far.ogg",
@@ -183,10 +244,10 @@ thumbnails = [
 
 [packs.Vesper]
 name = "Vesper"
-version = "1.0.2"
+version = "1.0.3"
 author = "Flay Krunegan"
 license = "GPL-3.0-or-later AND CC-BY-4.0 AND CC0-1.0"
-description = "Cinematic and moody: volumetric fog with light shafts, dark storm clouds, a sepia film grade, soft shadows, dynamic weather with rain and thunder, mirror water and deep blue nights."
+description = "Cinematic and moody, with volumetric fog, light shafts, dark storm clouds and the sepia look of an old film. The weather changes as you play, bringing rain and thunder, water mirrors the world, and nights turn a deep blue."
 files = [
     "04dc18d3c9524fcf0697d307e8f79d049991f4db5720bbb96bd3b11844a2067d 8479 include/atmosphere.glsl",
     "9b3ef3e01e37670020578fd403366ba4e7cdfd931f5e8f1ebc26df151068b7a7 7110 include/clouds.glsl",
@@ -199,7 +260,7 @@ files = [
     "b8e880c60c8b46645bfd97eef012ac79d4f0b4929f31909d68b024359bc4a9e8 4666 include/water.glsl",
     "91ea23d02421eea69e47e6b4f2c0cf870b66b9fccb3858772a16bad3c48489cb 4261 include/weather.glsl",
     "cb9eeef88e98c085a3101c4abe3ec3bacda54f59aaea610fadd59e05560899ea 35333 LICENSE.txt",
-    "5cd3274171b726bb3f1a6d495b207d60c8322503f21d347539a3a89cec4464b1 14170 pack.toml",
+    "d227cf8391001ae86cb37b746056fff6ad4d3aa8e9ddd8cdc0937f3ea9407e2b 14374 pack.toml",
     "94cb3b8ec3a938827933f584e1fd6a208b33fe029c11bb7e3fd23ac9c9f7d2a9 625 passes/00_noise.frag",
     "c348a06524a2371482957281216172a1681a7fce221c13ad5a74a6baebe9854d 5648 passes/02_state.frag",
     "f9b5334bccd313c96f20dffab915003cd6e9a054388bd9745533742dd0cb639e 724 passes/08_skymap.frag",
@@ -215,7 +276,7 @@ files = [
     "bebaf97ae35dbdf7ba357c92f4c55aea7f16c3b598a6194c2f551f95b8ae7698 1260 passes/55_exposure.frag",
     "02ab81b7d60380d01f279fe68b7a2037c1c4ecccd39f14101197a1478995dab9 352 passes/60_bloom_up.frag",
     "97f4c418f56fe81d91c3ee0544258409bda7eedb0b9eef7581083c4ed0724a37 1282 passes/90_final.frag",
-    "50b6f9367bafd668134a9d20f5e504293c3cf7e5cc07c609dcc3f400049e62a6 433 README.txt",
+    "864eb79b50087c0b942e71662bbea81c0c8a885a86f637bdb6220d181446a230 484 README.txt",
     "a45db4f8ce80017973bb1fedce65be96a75435274d9ec313cb4025fa72152db2 853 sounds/LICENSE.txt",
     "ff7a5a7735650c2e337ae45afd49ff0e68bf4ad597bd23c0a59fabcaec3631f6 701254 sounds/rain.ogg",
     "f138c31056cb3fe420ab24625054b39f79ed237d1fe907dea51db0c71b13ac00 144684 sounds/thunder_far.ogg",

@@ -1,15 +1,24 @@
 # Verdigris
 
-Verdigris is an API 1 pack: an endless night. Whatever the time in the game, the world is shown at night under a low overcast that glows green, with a pale moon in its gaps. Warm lights burn in hot pools with a wide bloom and halos in a green haze; the ground is wet, with mirror puddles that reflect the lights; deep contrast and the sky's colour in the shadows.
+Verdigris is a shader pack for Prisma (API 1) set in an endless night. Whatever the time in the game, the world lies in darkness under low clouds that glow green, with a pale moon shining through the gaps. Lamps cast hot pools of warm light, with a wide bloom and halos in the green haze. The ground is wet, and mirror-like puddles reflect the lights. Contrast is high, and the shadows take on the colour of the sky.
 
-It has the same effects as Vesper: volumetric clouds that glow green from below; volumetric fog with moon shafts and lamp halos; soft moon shadows (PCSS) with contact and cloud shadows; ambient occlusion; dynamic weather with rain, puddles that ripple, lightning and sounds (rain, wind, near and far thunder); water with waves, refraction, screen-space reflections (with the land off screen) and the moon's glint; underwater fog, light shafts and caustics; eye adaptation, bloom, AgX, lens fringing, grain, motion blur and cinema bars.
+It shares its effects with Vesper:
 
-The moon is the body Prisma's shadows come from, so it crosses the sky with the game's time; the light and the sky stay those of the night.
+* volumetric clouds, lit green from below;
+* volumetric fog with moonbeams and lamp halos;
+* soft moon shadows (PCSS), contact shadows and cloud shadows;
+* ambient occlusion;
+* dynamic weather with rain, rippling puddles, lightning and sound (rain, wind, and near and distant thunder);
+* water with waves, refraction, reflections (including land that's off screen) and glinting moonlight;
+* underwater fog, light shafts and caustics;
+* eye adaptation, bloom, AgX tone mapping, lens fringing, film grain, motion blur and cinematic bars.
 
-How the night stays: Luanti draws each pixel as its texture times a light that follows the time of day. Prisma's G-buffer keeps the light banks, which do not change with the time, so the pack divides Luanti's light away and lights the bare surfaces with its own night.
+Shadows follow Prisma's light source, so the moon moves across the sky with the time in the game, but the light and the sky always stay the same.
 
-Sounds: rain.ogg, thunder_near.ogg and thunder_far.ogg are Vesper's recordings by Flay Krunegan (CC-BY-4.0); wind_storm.ogg is CC0 (see sounds/LICENSE.txt).
+How it stays night: Luanti draws each pixel as its texture multiplied by a light level that depends on the time of day. Prisma's G-buffer stores the underlying light values, which don't change with the time, so the pack removes Luanti's lighting and lights the bare surfaces with its own.
 
-Requirements: Prisma 1.0 or later and Luanti 5.17. The sky is always verdigris green; its brightness, the clouds, the lights, the wet ground, the haze and the look are options.
+Sounds: rain.ogg, thunder_near.ogg and thunder_far.ogg are recordings by Flay Krunegan, also used in Vesper (CC-BY-4.0). wind_storm.ogg is CC0 (see sounds/LICENSE.txt).
 
-The pack format and GLSL API are described in docs/shaderpacks.md, included in every Prisma release. Check the passes with prisma_check Verdigris.
+Requirements: Prisma 1.0 or later and Luanti 5.17. The sky is always verdigris green, but you can adjust its brightness, the clouds, lights, wet ground, haze and overall look in the settings.
+
+The pack format and GLSL API are documented in docs/shaderpacks.md, included with every Prisma release. To check that the passes compile, run prisma_check Verdigris.

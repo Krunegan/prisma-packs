@@ -1,11 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Flay Krunegan
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Aurora: bright, natural and vivid. Its design: docs/dev/AURORA.md in prisma-shaders.
+# Aurora: bright, natural and vivid.
 
 name = "Aurora"
-description = "Bright and natural: a deep blue sky with white volumetric clouds, sunbeams through the leaves, soft shadows, glowing foliage, sparkling mirror water and warm lanterns at night. With Prisma 1.1, lamps shine in their own colour, stained glass paints the floor and sunlit walls light the shade; with Prisma 1.2, metal, gems, ice and glass mirror the world; with Prisma 1.3, water is clear and deep, bricks, boards and cobbles have relief, and a violet storm turns over the End of Mineclonia and VoxeLibre. Potato to Ultra profiles."
+description = "Bright and natural, with a deep blue sky, white volumetric clouds, sunbeams through the leaves and soft shadows. Water sparkles and mirrors the landscape, lamps shine in their own colours, and stained glass casts coloured light across the floor. Metal, gems and ice reflect their surroundings, bricks and cobblestone have real depth, and a violet storm swirls over the End in Mineclonia and VoxeLibre. Profiles range from Potato to Ultra. Some effects require Prisma 1.3."
 author = "Flay Krunegan"
-version = "0.5.0"
+version = "0.5.1"
 api = 1
 license = "GPL-3.0-or-later AND CC-BY-4.0 AND CC0-1.0"
 
@@ -145,7 +145,7 @@ values = ["potato", "low", "medium", "high", "ultra"]
 numbers = [64, 0, 0, 0, 0]   # gbuffer_distance
 default = "medium"
 group = "Quality"
-description = "The samples of every expensive effect at once: light shafts, clouds, shadow filtering, ambient occlusion, reflections and contact shadows. Ultra is the best Aurora can do; lower it if the game runs slowly. Potato is for weak graphics: plainer light shafts, clouds, mist, shadows and reflections, no motion blur, and the finer light only up to 64 nodes away; with Shadow resolution at 1024 it runs faster still."
+description = "Sets the quality of all the demanding effects at once. Ultra is Aurora at its best; choose a lower profile if the game runs slowly. Potato is for weak graphics cards: it simplifies the light shafts, clouds, mist, shadows and reflections, turns off motion blur, and limits the finer lighting to 64 nodes. Setting Shadow resolution to 1024 makes it even faster."
 
 [options.shadow_resolution]
 label = "Shadow resolution"
@@ -161,14 +161,14 @@ label = "Clouds"
 type = "bool"
 default = true
 group = "Modules"
-description = "The volumetric clouds and their shadows. Off: a clear sky."
+description = "Volumetric clouds and the shadows they cast. Turn this off for a clear sky."
 
 [options.atmosphere]
 label = "Atmosphere"
 type = "bool"
 default = true
 group = "Modules"
-description = "The haze, the morning mist and the light shafts. Off: clear air; the land still fades into the sky at the edge of the view."
+description = "Haze, morning mist and light shafts. When this is off, the air is clear, but distant land still fades into the sky."
 
 [options.shadows]
 label = "Sun shadows"
@@ -181,7 +181,7 @@ label = "Coloured light"
 type = "bool"
 default = true
 group = "Modules"
-description = "Lamps shine in the colour of their texture, stained glass dyes the sun and the lamps, and sunlit walls light the shade. Its strength is under Light. Off: faster, and Aurora's plainer light. Needs Prisma 1.1."
+description = "Lamps shine in the colour of their texture, stained glass tints the light that passes through it, and sunlit walls brighten the shade. Turn this off for better performance. Requires Prisma 1.1."
 
 [options.light_distance]
 label = "Coloured light distance"
@@ -189,7 +189,7 @@ type = "choice"
 values = ["auto", "15", "31", "47", "63", "79", "111"]
 default = "auto"
 group = "Modules"
-description = "How many nodes away from the camera the lamps begin to show their own colour. Farther than that they shine warm, as in Luanti. Auto: as the profile says (Medium: 47). The farther, the slower, and the more video memory it takes. Needs Prisma 1.3 and Coloured light."
+description = "How far from the camera, in nodes, lamps show their own colour; farther lamps give warm light. Higher values are slower and use more video memory. Auto follows the profile (47 on Medium). Requires Prisma 1.3 and Coloured light."
 
 [options.lamp_shadows]
 label = "Lamp shadows"
@@ -198,14 +198,14 @@ values = ["off", "few", "many"]
 numbers = [0, 8, 16]
 default = "few"
 group = "Modules"
-description = "Players and creatures cast shadows from torches and lamps, each lamp its own. Few: the 8 that show the most at once; many: 16. Needs Prisma 1.3 and Coloured light."
+description = "Players and creatures cast a shadow from each torch and lamp. Few shows the 8 most noticeable shadows at a time; Many shows 16. Requires Prisma 1.3 and Coloured light."
 
 [options.ao]
 label = "Ambient occlusion"
 type = "bool"
 default = true
 group = "Modules"
-description = "Corners, crevices and the ground beside walls darken. Its strength and radius are under Shadows."
+description = "Darkens corners, crevices and the ground next to walls. You can adjust its strength and radius under Shadows."
 
 # ---- Atmosphere ------------------------------------------------------------------
 
@@ -217,7 +217,7 @@ min = 0.0
 max = 0.03
 step = 0.0002
 group = "Atmosphere"
-description = "How thick the air is: it carries the light shafts and turns the distance blue."
+description = "How thick the air is. Haze makes light shafts visible and tints the distance blue."
 
 [options.fog_falloff]
 label = "Haze falloff"
@@ -227,7 +227,7 @@ min = 0.005
 max = 0.15
 step = 0.005
 group = "Atmosphere"
-description = "How fast the haze thins out with height. Low: hazy all the way up; high: clear air above the valleys."
+description = "How quickly the haze thins out with height. Low values keep it hazy high up; high values leave clear air above the valleys."
 
 [options.fog_height]
 label = "Mist height"
@@ -237,7 +237,7 @@ min = -40.0
 max = 200.0
 step = 2.0
 group = "Atmosphere"
-description = "World height (nodes) below which the morning mist gathers and the haze is thickest."
+description = "Height in the world, in nodes, below which morning mist gathers and the haze is thickest."
 
 [options.mist]
 label = "Morning mist"
@@ -247,7 +247,7 @@ min = 0.0
 max = 1.0
 step = 0.05
 group = "Atmosphere"
-description = "Banks of mist drifting through the low ground, thicker at dawn. 0 = none."
+description = "Banks of mist that drift over low ground, thickest at dawn. 0 turns them off."
 
 [options.shafts]
 label = "Light shafts"
@@ -257,7 +257,7 @@ min = 0.0
 max = 3.0
 step = 0.05
 group = "Atmosphere"
-description = "How much the air lights up towards the sun: the beams through the leaves and the windows."
+description = "Strength of the sunbeams that shine through leaves and windows."
 
 [options.sky_haze]
 label = "Horizon haze"
@@ -267,7 +267,7 @@ min = 0.0
 max = 1.0
 step = 0.05
 group = "Atmosphere"
-description = "The distance melts into the sky. 0 = the horizon stays sharp."
+description = "Blends the distance into the sky. 0 keeps the horizon sharp."
 
 [options.northern_lights]
 label = "Northern lights"
@@ -277,17 +277,17 @@ min = 0.0
 max = 2.0
 step = 0.05
 group = "Atmosphere"
-description = "Green and violet curtains of light over the night sky, most of them towards the north. They light nothing. 0 = none."
+description = "Green and violet curtains of light in the night sky, mostly to the north. They don't light up the world. 0 turns them off."
 
 [options.horizon_glow]
-label = "Glow of a hidden sky"
+label = "Underground glow"
 type = "float"
 default = 1.0
 min = 0.0
 max = 2.0
 step = 0.05
 group = "Atmosphere"
-description = "Where the game hides the sky (a realm underground), a band of fiery light along the horizon that lights the haze, rims what faces it and shines through the gaps. 0 = none: only the lamps."
+description = "Where the game hides the sky, such as in underground realms, a fiery glow lines the horizon and lights the haze and anything facing it. At 0, only lamps give light."
 
 [options.rainbows]
 label = "Rainbows"
@@ -297,7 +297,7 @@ min = 0.0
 max = 2.0
 step = 0.05
 group = "Atmosphere"
-description = "A rainbow opposite the sun while it is out and not behind a cloud. It needs a low sun: mornings and afternoons. 0 = none."
+description = "Shows a rainbow opposite the sun when the sun is low and not behind a cloud, in the morning or afternoon. 0 turns it off."
 
 # ---- Clouds ----------------------------------------------------------------------
 
@@ -309,7 +309,7 @@ min = 0.0
 max = 1.0
 step = 0.01
 group = "Clouds"
-description = "How much of the sky the clouds cover. A heavily clouded sky dims and softens the sun."
+description = "How much of the sky is covered by clouds. Heavy cover dims and softens the sunlight."
 
 [options.cloud_height]
 label = "Height"
@@ -355,7 +355,7 @@ min = 0.0
 max = 1.0
 step = 0.05
 group = "Clouds"
-description = "The clouds shade the ground and the air as they pass."
+description = "Clouds shade the ground and the air as they pass."
 
 # ---- Light -----------------------------------------------------------------------
 
@@ -376,7 +376,7 @@ min = 0.2
 max = 2.0
 step = 0.05
 group = "Light"
-description = "The blue light of the sky that fills the shadows. Low: deep, contrasty shadows."
+description = "Blue light from the sky that fills the shadows. Low values give deep, high-contrast shadows."
 
 [options.night_darkness]
 label = "Night darkness"
@@ -386,7 +386,7 @@ min = 0.0
 max = 1.0
 step = 0.05
 group = "Light"
-description = "How dark the nights are. The moon still lights them a deep blue."
+description = "How dark the nights are. The moon still casts a deep blue light."
 
 [options.lamp_color]
 label = "Lamp colours"
@@ -396,7 +396,7 @@ min = 0.0
 max = 1.5
 step = 0.05
 group = "Light"
-description = "Each lamp shines in the colour of its texture. 0: all of them warm, like lanterns."
+description = "Lamps shine in the colour of their texture. At 0, they all give the same warm light."
 
 [options.bounce]
 label = "Bounced light"
@@ -406,7 +406,7 @@ min = 0.0
 max = 2.0
 step = 0.05
 group = "Light"
-description = "Sunlit ground and walls light the shade around them in their own colour."
+description = "Sunlit ground and walls cast their own colour into the shade around them."
 
 [options.torch_brightness]
 label = "Lantern brightness"
@@ -425,7 +425,7 @@ min = 0.0
 max = 1.0
 step = 0.05
 group = "Light"
-description = "The light of torches and lanterns fades faster with distance: warm pools of light. 0 = Luanti's even light."
+description = "How quickly torchlight and lantern light fade with distance, leaving warm pools of light. 0 uses Luanti's even lighting."
 
 [options.torch_warmth]
 label = "Lantern warmth"
@@ -453,7 +453,7 @@ min = 0.0
 max = 1.5
 step = 0.05
 group = "Light"
-description = "Blocks in direct sunlight look matte and slightly plasticised: a soft sheen of the sun and the sky, strongest at grazing angles. The shade stays fully matte. 0 = fully matte."
+description = "Gives blocks in direct sunlight a soft sheen, strongest at shallow angles. Shaded areas stay matte. 0 turns it off."
 
 [options.shine]
 label = "Shiny materials"
@@ -463,7 +463,7 @@ min = 0.0
 max = 1.5
 step = 0.05
 group = "Light"
-description = "Metal, gems, ice and glass mirror what is around them, each as what it is made of. 0 = none. Not on Potato. Needs Prisma 1.2, on Windows."
+description = "Metal, gems, ice and glass reflect their surroundings, each in its own way. 0 turns it off. Not available on Potato. Requires Prisma 1.2 on Windows."
 
 [options.relief]
 label = "Relief"
@@ -473,7 +473,7 @@ min = 0.0
 max = 1.5
 step = 0.05
 group = "Light"
-description = "The joints of bricks, boards and cobbles sink and their edges catch the light, worked out from the textures. 0 = flat. Needs Prisma 1.3."
+description = "Recesses the joints in bricks, boards and cobblestone so their edges catch the light. Generated from the textures. 0 keeps them flat. Requires Prisma 1.3."
 
 [options.foliage]
 label = "Leaf translucency"
@@ -483,7 +483,7 @@ min = 0.0
 max = 2.0
 step = 0.05
 group = "Light"
-description = "The sun shines through leaves and grass seen against it."
+description = "Sunlight glows through leaves and grass when you look towards the sun."
 
 # ---- Shadows ---------------------------------------------------------------------
 
@@ -495,7 +495,7 @@ min = 0.0
 max = 4.0
 step = 0.05
 group = "Shadows"
-description = "Size of the sun as seen from the ground: the bigger, the softer the shadows grow away from what casts them."
+description = "Apparent size of the sun. Higher values make shadows blur more the farther they fall from whatever casts them."
 
 [options.shadow_distance]
 label = "Distance"
@@ -543,7 +543,7 @@ min = 0.0
 max = 1.0
 step = 0.05
 group = "Water"
-description = "How much colour water has. Low: clear, the bottom shows; high: a deep teal. With Prisma 1.3 it grows with the depth."
+description = "How strongly the water is coloured, from clear at low values to a deep teal at high ones. With Prisma 1.3, the colour gets stronger with depth."
 
 [options.water_waves]
 label = "Waves"
@@ -582,14 +582,14 @@ min = -3.0
 max = 3.0
 step = 0.1
 group = "Image"
-description = "In stops: +1 = twice as bright."
+description = "Image brightness in stops. +1 is twice as bright."
 
 [options.auto_exposure]
 label = "Eye adaptation"
 type = "bool"
 default = true
 group = "Image"
-description = "The eye adjusts slowly to dark caves and bright skies (within limits: nights stay dark)."
+description = "Brightness adjusts gradually as you move between dark caves and bright skies. Nights stay dark."
 
 [options.vividness]
 label = "Vividness"
@@ -599,7 +599,7 @@ min = 0.0
 max = 1.0
 step = 0.05
 group = "Image"
-description = "A punchy, saturated look: rich greens and blues, deep shadows. 0 = the neutral tone curve."
+description = "Rich greens and blues with deep shadows. 0 gives a neutral look."
 
 [options.saturation]
 label = "Saturation"
@@ -627,7 +627,7 @@ min = 0.0
 max = 0.5
 step = 0.01
 group = "Image"
-description = "The soft glow around the sun, the sky and the lanterns."
+description = "A soft glow around the sun, the sky and lanterns."
 
 [options.motion_blur]
 label = "Motion blur"
@@ -637,7 +637,7 @@ min = 0.0
 max = 2.0
 step = 0.05
 group = "Image"
-description = "Blur when the camera turns or moves, as a film camera's shutter. 1 = half a frame's motion. 0 = none."
+description = "Blurs the image when the camera moves or turns, like a film camera's shutter. 1 blurs over half a frame of motion; 0 turns it off."
 
 [options.vignette]
 label = "Vignette"
@@ -658,8 +658,8 @@ step = 0.05
 group = "Image"
 
 [options.letterbox]
-label = "Cinema bars"
+label = "Cinematic bars"
 type = "bool"
 default = false
 group = "Image"
-description = "Black bars for a 2.39:1 cinema frame."
+description = "Adds black bars for a cinematic 2.39:1 frame."

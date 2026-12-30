@@ -5,9 +5,9 @@
 # rain and mirror water.
 
 name = "Verdigris"
-description = "An endless night under a glowing green sky: volumetric clouds, a pale moon with soft shadows, volumetric fog with moon shafts, rain and thunder with sounds, deep teal water that mirrors the moon and the shore, wet ground and puddles, warm lights with halos and bloom. The time of day never changes the look."
+description = "An endless night under a glowing green sky. A pale moon shines through heavy clouds and drifting fog, storms roll in with rain and thunder, and warm lamps reflect in wet ground and puddles. Deep teal water mirrors the moon and the shore. It's always night, whatever the time in the game."
 author = "Flay Krunegan"
-version = "0.2.3"
+version = "0.2.4"
 api = 1
 license = "GPL-3.0-or-later AND CC-BY-4.0 AND CC0-1.0"
 
@@ -127,7 +127,7 @@ type = "choice"
 values = ["off", "low", "medium", "high", "ultra"]
 default = "high"
 group = "Quality"
-description = "Steps of the fog with the moon shafts and the lamp halos, the heaviest effect. Off: a flat fog without shafts (much faster). If it runs slowly, lower this first, then the clouds, the shadows, the reflections and the occlusion."
+description = "Quality of the volumetric fog, moonbeams and lamp halos, the most demanding effect. Lower this first if the game runs slowly. Off uses a simple, much faster fog without beams."
 
 [options.cloud_quality]
 label = "Clouds"
@@ -135,7 +135,7 @@ type = "choice"
 values = ["low", "medium", "high", "ultra"]
 default = "high"
 group = "Quality"
-description = "Steps of the volumetric clouds."
+description = "Quality of the volumetric clouds."
 
 [options.shadow_quality]
 label = "Shadow filtering"
@@ -143,7 +143,7 @@ type = "choice"
 values = ["low", "medium", "high", "ultra"]
 default = "high"
 group = "Quality"
-description = "Samples of the soft moon shadows. Low: fixed soft edges; medium and up: edges that sharpen near what casts them (PCSS)."
+description = "Quality of the soft moon shadows. Low gives them all the same soft edge; from Medium up, edges are sharper close to whatever casts the shadow (PCSS)."
 
 [options.shadow_resolution]
 label = "Shadow resolution"
@@ -165,14 +165,14 @@ type = "choice"
 values = ["sky only", "low", "medium", "high"]
 default = "high"
 group = "Quality"
-description = "Screen-space reflections on the water, the wet ground and the puddles. Sky only: they reflect just the sky and the clouds."
+description = "Screen-space reflections on water, wet ground and puddles. With Sky only, they reflect just the sky and clouds."
 
 [options.contact_shadows]
 label = "Contact shadows"
 type = "bool"
 default = true
 group = "Quality"
-description = "Fine shadows traced on screen, where the shadow map is too coarse: small gaps, plants, the base of walls."
+description = "Adds fine shadows that are too small for the shadow map, such as those in narrow gaps, around plants and at the base of walls."
 
 # ---- Sky ---------------------------------------------------------------------
 
@@ -184,7 +184,7 @@ min = 0.2
 max = 3.0
 step = 0.05
 group = "Sky"
-description = "How brightly the green glow lights the clouds, and the world with them."
+description = "How brightly the green glow lights the clouds and the world below them."
 
 [options.stars]
 label = "Stars"
@@ -194,7 +194,7 @@ min = 0.0
 max = 2.0
 step = 0.05
 group = "Sky"
-description = "Stars in the gaps of the clouds."
+description = "Stars that show through gaps in the clouds."
 
 [options.cloud_cover]
 label = "Overcast"
@@ -204,7 +204,7 @@ min = 0.0
 max = 1.0
 step = 0.05
 group = "Sky"
-description = "How much of the sky the clouds cover. Rain and storms add more."
+description = "How much of the sky is covered by clouds. Rain and storms add more."
 
 [options.cloud_height]
 label = "Cloud height"
@@ -241,7 +241,7 @@ min = 0.2
 max = 3.0
 step = 0.05
 group = "Sky"
-description = "Thin, see-through clouds to thick, heavy ones."
+description = "From thin, see-through clouds to thick, heavy ones."
 
 [options.cloud_speed]
 label = "Cloud speed"
@@ -260,7 +260,7 @@ min = 0.0
 max = 1.0
 step = 0.05
 group = "Sky"
-description = "The clouds hide the moon from the ground."
+description = "Clouds block moonlight from reaching the ground."
 
 # ---- Weather ---------------------------------------------------------------------
 
@@ -270,17 +270,17 @@ type = "choice"
 values = ["dynamic", "clear", "overcast", "rain", "storm"]
 default = "dynamic"
 group = "Weather"
-description = "Dynamic: the weather changes by itself every few minutes, from a dry night to rain and thunderstorms. Clear: no rain (the clouds stay)."
+description = "With Dynamic, the weather changes every few minutes, from dry nights to rain and thunderstorms. With Clear, it never rains, but the clouds remain."
 
 [options.weather_cycle]
-label = "Weather changes (minutes)"
+label = "Weather duration (minutes)"
 type = "float"
 default = 6.0
 min = 1.0
 max = 30.0
 step = 0.5
 group = "Weather"
-description = "How long a spell of weather lasts, roughly, with dynamic weather."
+description = "Roughly how long each spell of weather lasts when Weather is set to Dynamic."
 
 [options.rain_amount]
 label = "Rain"
@@ -290,7 +290,7 @@ min = 0.0
 max = 1.5
 step = 0.05
 group = "Weather"
-description = "How hard it rains when it rains."
+description = "How heavy the rain is."
 
 [options.rain_streaks]
 label = "Rain streaks"
@@ -309,7 +309,7 @@ min = 0.0
 max = 1.0
 step = 0.05
 group = "Weather"
-description = "Slants the rain and pushes the clouds, the mist and the waves."
+description = "Slants the rain and moves the clouds, mist and waves."
 
 [options.wetness]
 label = "Wet ground"
@@ -319,7 +319,7 @@ min = 0.0
 max = 1.0
 step = 0.05
 group = "Weather"
-description = "How wet the open ground is even when it doesn't rain: darker, richer colours and a sheen that reflects the lamps. Rain soaks it fully."
+description = "How wet open ground looks when it isn't raining, with darker, richer colours and a sheen that reflects the lamps. Rain soaks it completely."
 
 [options.puddles]
 label = "Puddles"
@@ -329,7 +329,7 @@ min = 0.0
 max = 1.0
 step = 0.05
 group = "Weather"
-description = "Mirror puddles on flat open ground; more of them in the rain."
+description = "Mirror-like puddles on flat, open ground. Rain adds more of them."
 
 [options.lightning]
 label = "Lightning"
@@ -345,7 +345,7 @@ min = 0.0
 max = 2.0
 step = 0.05
 group = "Weather"
-description = "Rain, wind and thunder. 0 = silent."
+description = "Volume of the rain, wind and thunder. 0 mutes them."
 
 # ---- Light -----------------------------------------------------------------------
 
@@ -357,7 +357,7 @@ min = 0.3
 max = 6.0
 step = 0.05
 group = "Light"
-description = "Light of torches, lamps and every other light source."
+description = "Brightness of torches, lamps and all other light sources."
 
 [options.lamp_falloff]
 label = "Lamp falloff"
@@ -367,7 +367,7 @@ min = 0.0
 max = 1.0
 step = 0.05
 group = "Light"
-description = "The light of lamps fades faster with distance: hot pools of light and dark corners. 0 = Luanti's even light."
+description = "How quickly lamplight fades with distance, leaving hot pools of light and dark corners. 0 uses Luanti's even lighting."
 
 [options.lamp_warmth]
 label = "Lamp warmth"
@@ -377,7 +377,7 @@ min = 0.0
 max = 1.0
 step = 0.05
 group = "Light"
-description = "0 = white lamps, 1 = deep orange."
+description = "Colour of the lamplight, from white at 0 to deep orange at 1."
 
 [options.lamp_flicker]
 label = "Lamp flicker"
@@ -387,7 +387,7 @@ min = 0.0
 max = 1.0
 step = 0.05
 group = "Light"
-description = "Flames breathe and sputter."
+description = "Makes flames waver and sputter."
 
 [options.lamp_glow]
 label = "Glowing surfaces"
@@ -397,7 +397,7 @@ min = 0.0
 max = 3.0
 step = 0.05
 group = "Light"
-description = "How brightly the faces of lamps and lava shine (and bloom)."
+description = "How brightly the surfaces of lamps and lava shine, which also affects their bloom."
 
 [options.colored_light]
 label = "Coloured light"
@@ -407,7 +407,7 @@ min = 0.0
 max = 3.0
 step = 0.05
 group = "Light"
-description = "Glowing blocks (lava, lamps, portals...) tint their surroundings with their colour."
+description = "Glowing blocks, such as lava, lamps and portals, tint their surroundings with their own colour."
 
 [options.sky_light]
 label = "Sky light"
@@ -417,7 +417,7 @@ min = 0.2
 max = 3.0
 step = 0.05
 group = "Light"
-description = "The green light of the sky on open ground."
+description = "Green light from the sky on open ground."
 
 [options.moonlight]
 label = "Moonlight"
@@ -427,7 +427,7 @@ min = 0.0
 max = 3.0
 step = 0.05
 group = "Light"
-description = "The cold light of the moon through the gaps of the clouds, with its shadows. 0 = no moon."
+description = "Cold moonlight, and its shadows, through gaps in the clouds. 0 turns it off."
 
 [options.cave_light]
 label = "Cave light"
@@ -437,7 +437,7 @@ min = 0.0
 max = 1.0
 step = 0.05
 group = "Light"
-description = "A faint light where neither the sky nor a lamp reaches. 0 = pitch black."
+description = "A faint light in places that neither the sky nor any lamp reaches. 0 leaves them pitch black."
 
 [options.foliage]
 label = "Leaf translucency"
@@ -447,7 +447,7 @@ min = 0.0
 max = 2.0
 step = 0.05
 group = "Light"
-description = "The moon shines through leaves and grass seen against it."
+description = "Moonlight glows through leaves and grass when you look towards the moon."
 
 # ---- Shadows ---------------------------------------------------------------------
 
@@ -465,7 +465,7 @@ min = 0.0
 max = 4.0
 step = 0.05
 group = "Shadows"
-description = "Size of the moon as seen from the ground: the bigger, the softer the shadows grow away from what casts them."
+description = "Apparent size of the moon. Higher values make shadows blur more the farther they fall from whatever casts them."
 
 [options.shadow_distance]
 label = "Distance"
@@ -504,7 +504,7 @@ min = 0.0
 max = 0.05
 step = 0.0005
 group = "Atmosphere"
-description = "How thick the green air is. It swallows the distance and carries the halos and the moon shafts. Rain and storms thicken it."
+description = "How thick the green haze is. It hides the distance and makes lamp halos and moonbeams visible. Rain and storms make it thicker."
 
 [options.fog_height]
 label = "Fog height"
@@ -514,7 +514,7 @@ min = -40.0
 max = 200.0
 step = 2.0
 group = "Atmosphere"
-description = "World height (nodes) below which the mist gathers and the haze is thickest; both thin out above it."
+description = "Height in the world, in nodes, below which mist gathers and the haze is thickest. Both thin out above it."
 
 [options.fog_falloff]
 label = "Haze falloff"
@@ -524,7 +524,7 @@ min = 0.005
 max = 0.15
 step = 0.005
 group = "Atmosphere"
-description = "How fast the haze thins out with height."
+description = "How quickly the haze thins out with height."
 
 [options.mist]
 label = "Mist banks"
@@ -534,17 +534,17 @@ min = 0.0
 max = 1.0
 step = 0.05
 group = "Atmosphere"
-description = "Banks of thick mist drifting through the low ground, thicker in the rain. 0 = none."
+description = "Banks of thick mist that drift over low ground, thicker in the rain. 0 turns them off."
 
 [options.shafts]
-label = "Moon shafts"
+label = "Moonbeams"
 type = "float"
 default = 1.0
 min = 0.0
 max = 3.0
 step = 0.05
 group = "Atmosphere"
-description = "How much the fog lights up towards the moon: beams through trees, windows and the gaps in the clouds."
+description = "Strength of the moonbeams that shine through trees, windows and gaps in the clouds."
 
 [options.lamp_halos]
 label = "Lamp halos"
@@ -554,7 +554,7 @@ min = 0.0
 max = 3.0
 step = 0.05
 group = "Atmosphere"
-description = "The glow lamps cast into the haze around them."
+description = "The glow of lamps in the haze around them."
 
 [options.sky_haze]
 label = "Horizon haze"
@@ -564,7 +564,7 @@ min = 0.0
 max = 1.0
 step = 0.05
 group = "Atmosphere"
-description = "The distance melts into the sky. 0 = the horizon stays sharp."
+description = "Blends the distance into the sky. 0 keeps the horizon sharp."
 
 # ---- Water -----------------------------------------------------------------------
 
@@ -585,7 +585,7 @@ min = 0.0
 max = 1.5
 step = 0.05
 group = "Water"
-description = "How much the wet ground and the puddles reflect the lights and the sky."
+description = "How strongly wet ground and puddles reflect the lights and the sky."
 
 [options.water_murk]
 label = "Murkiness"
@@ -595,7 +595,7 @@ min = 0.0
 max = 1.0
 step = 0.05
 group = "Water"
-description = "Dark teal water that hides its bottom."
+description = "Dark teal water that hides the bottom."
 
 [options.water_waves]
 label = "Waves"
@@ -634,14 +634,14 @@ min = -3.0
 max = 3.0
 step = 0.1
 group = "Image"
-description = "In stops: +1 = twice as bright."
+description = "Image brightness in stops. +1 is twice as bright."
 
 [options.auto_exposure]
 label = "Eye adaptation"
 type = "bool"
 default = true
 group = "Image"
-description = "The eye adjusts slowly to dark places and bright lamps (within limits: the night stays dark)."
+description = "Brightness adjusts gradually as you move between dark places and bright lamps. The night stays dark."
 
 [options.bloom]
 label = "Bloom"
@@ -651,7 +651,7 @@ min = 0.0
 max = 0.6
 step = 0.01
 group = "Image"
-description = "The wide glow around the lamps and the sky."
+description = "A wide glow around the lamps and the sky."
 
 [options.contrast]
 label = "Contrast"
@@ -679,7 +679,7 @@ min = 0.0
 max = 1.0
 step = 0.05
 group = "Image"
-description = "The dark tones take the colour of the sky."
+description = "Tints dark tones with the colour of the sky."
 
 [options.vignette]
 label = "Vignette"
@@ -707,7 +707,7 @@ min = 0.0
 max = 1.0
 step = 0.05
 group = "Image"
-description = "A faint colour fringe towards the edges of the image."
+description = "Adds faint colour fringes towards the edges of the image."
 
 [options.motion_blur]
 label = "Motion blur"
@@ -717,11 +717,11 @@ min = 0.0
 max = 1.0
 step = 0.05
 group = "Image"
-description = "Blurs the image as the camera turns and moves. 0 = off."
+description = "Blurs the image when the camera moves or turns. 0 turns it off."
 
 [options.letterbox]
-label = "Cinema bars"
+label = "Cinematic bars"
 type = "bool"
 default = false
 group = "Image"
-description = "Black bars for a 2.39:1 cinema frame."
+description = "Adds black bars for a cinematic 2.39:1 frame."

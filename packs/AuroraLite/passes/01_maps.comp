@@ -1,0 +1,35 @@
+// SPDX-FileCopyrightText: 2026 Flay Krunegan
+// SPDX-License-Identifier: GPL-3.0-or-later
+#prisma target maps
+// The noise, once; and in every frame the state (maps.glsl), a fourth of the
+// sky and the shade of the clouds
+#include "maps_made.glsl"
+
+void main()
+{
+	ivec2 p = prismaPixel;
+	if (p.x < NOISE_SIDE && p.y < NOISE_SIDE) {
+		if (imageLoad(prismaImage, p).a < 0.5)
+			imageStore(prismaImage, p, noiseMade(p));
+		return;
+	}
+	bool state = p == STATE_AT;
+	ivec2 dome = p - DOME_AT, shade = p - SHADE_AT;
+	bool inDome = all(greaterThanEqual(dome, ivec2(0))) && all(lessThan(dome, ivec2(DOME_SIDE)));
+	if (inDome || state) {
+		for (int i = 0; i < STATE_COUNT; i++)
+			kept[i] = stateAt(i);
+		bool jumped = kept[BEGIN].a < 0.5 || kept[BEGIN].r > 0.5 || distance(kept[LAST_SUN].rgb, prisma.sunDirection) > 0.001;
+		if (inDome && !jumped && ((dome.y + prisma.frameCounter) & 3) != 0)
+			return;
+		Atmos a = atmosState();
+		makeState(a);
+		if (inDome)
+			imageStore(prismaImage, p, domeMade(a, dome));
+		else
+			for (int i = 0; i < STATE_COUNT; i++)
+				imageStore(prismaImage, STATE_AT + ivec2(i, 0), next[i]);
+	} else if (all(greaterThanEqual(shade, ivec2(0))) && all(lessThan(shade, ivec2(SHADE_SIDE)))) {
+		imageStore(prismaImage, p, shadeMade(shade));
+	}
+}

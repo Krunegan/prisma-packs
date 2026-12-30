@@ -1,0 +1,33 @@
+// SPDX-FileCopyrightText: 2026 Flay Krunegan
+// SPDX-License-Identifier: GPL-3.0-or-later
+#prisma target cloudMap
+#prisma group 64 64
+// Each invocation has eight by eight pixels and makes one of them a frame, or
+// all when the sky jumps
+#include "hour.glsl"
+#include "air.glsl"
+#include "clouds.glsl"
+#include "clouds_made.glsl"
+layout(local_size_x = 8, local_size_y = 8) in;
+
+void main()
+{
+	ivec2 block = ivec2(gl_GlobalInvocationID.xy) * 8;
+	bool begins = stateAt(BEGIN).r > 0.5;
+	int turn = prisma.frameCounter / CLOUD_TURN;
+	block.y -= CLOUD_SIDE * (turn % 3);
+	if (block.x >= CLOUD_SIDE || block.y < 0 || block.y >= CLOUD_SIDE)
+		return;
+	vec2 middle = (vec2(block) + 4.0) / float(CLOUD_SIDE) * 2.0 - 1.0;
+	if (dot(middle, middle) > 1.1)
+		return;
+	Atmos a = atmosState();
+	int now = (prisma.frameCounter % CLOUD_TURN) * 37 & 63;
+	for (int k = begins ? 0 : now; k <= (begins ? 63 : now); k++) {
+		ivec2 pixel = block + ivec2(k & 7, k >> 3);
+		vec4 c = cloudsMade(a, pixel, turn % 3, begins);
+		for (int i = 0; i < 3; i++)
+			if (begins || i == turn % 3)
+				imageStore(prismaImage, pixel + ivec2(0, CLOUD_SIDE * i), c);
+	}
+}

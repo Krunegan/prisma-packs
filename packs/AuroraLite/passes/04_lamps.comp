@@ -1,0 +1,86 @@
+// SPDX-FileCopyrightText: 2026 Flay Krunegan
+// SPDX-License-Identifier: GPL-3.0-or-later
+#prisma target lampField
+#prisma catchup 32
+#prisma group 8 4 4
+// The lamps' light on its way through the world, each in the colour of its
+// texture. In the end a node has a little less than the mean of its six
+// neighbours, plus its own. They take turns like the squares of a chessboard,
+// and go past the result to get there sooner
+#include "nodes.glsl"
+layout(local_size_x = 4, local_size_y = 4, local_size_z = 4) in;
+
+const float KEPT = 1.0 - 1.0 / (6.0 * LAMP_REACH * LAMP_REACH);
+const float OVER = 1.6;
+const int PARTS = 2;
+const ivec3 SIDES[6] = ivec3[6](ivec3(1, 0, 0), ivec3(-1, 0, 0), ivec3(0, 1, 0), ivec3(0, -1, 0), ivec3(0, 0, 1), ivec3(0, 0, -1));
+
+ivec3 beside(ivec3 texel, ivec3 side)
+{
+	ivec3 at = texel + side, size = ivec3(prisma.worldSize);
+	return at + size * (ivec3(lessThan(at, ivec3(0))) - ivec3(greaterThanEqual(at, size)));
+}
+
+void main()
+{
+	ivec3 size = ivec3(prisma.worldSize), texel = prismaVoxel * ivec3(2, 1, 1);
+	if (any(greaterThanEqual(texel, size)))
+		return;
+	ivec3 origin = ivec3(prisma.worldOrigin), before = ivec3(prisma.prevWorldOrigin);
+	bool moved = origin != before;
+	if (!moved && ((texel.z >> 2) + prisma.frameCounter) % PARTS != 0)
+		return;
+	int turn = (texel.y + texel.z + prisma.frameCounter / PARTS) & 1;
+	ivec3 other = texel + ivec3(1 - turn, 0, 0);
+	texel.x += turn;
+	ivec3 cell = worldCellOf(texel);
+	// The camera moved on: what this texel held is of another place
+	bool fresh = moved && (any(lessThan(cell, before)) || any(greaterThanEqual(cell, before + size)));
+	if (fresh)
+		imageStore(prismaImage, other, vec4(0.0));
+	vec3 old = fresh ? vec3(0.0) : texelFetch(lampField, texel, 0).rgb;
+	vec4 node = texelFetch(worldTex, texel, 0);
+	int kind = worldKindOf(node);
+	if (kind == PRISMA_CELL_SOLID) {
+		imageStore(prismaImage, texel, vec4(0.0));
+		return;
+	}
+	if (!options.colored_light) {
+		imageStore(prismaImage, texel, vec4(0.0, 0.0, 0.0, 1.0));
+		return;
+	}
+	vec3 through = kind == PRISMA_CELL_TRANSLUCENT ? glassDye(node.rgb * node.rgb, false)
+		: kind == PRISMA_CELL_LEAVES ? vec3(0.7, 0.78, 0.62) : kind == PRISMA_CELL_LIQUID ? vec3(0.72, 0.88, 0.94) : vec3(1.0);
+	vec3 sum = vec3(0.0);
+	for (int i = 0; i < 6; i++) {
+		ivec3 next = cell + SIDES[i];
+		if (any(lessThan(next, origin)) || any(greaterThanEqual(next, origin + size)))
+			continue;
+		if (moved && (any(lessThan(next, before)) || any(greaterThanEqual(next, before + size))))
+			continue;
+		ivec3 at = beside(texel, SIDES[i]);
+		vec4 there = texelFetch(lampField, at, 0);
+		if (there.a > 0.5) {
+			// Within a pane light is dyed once, when it comes in
+			bool pane = kind == PRISMA_CELL_TRANSLUCENT && texelFetch(worldTex, at, 0) == node;
+			sum += pane ? there.rgb : there.rgb * through;
+			continue;
+		}
+		vec4 wall = texelFetch(worldTex, at, 0);
+		if (worldKindOf(wall) != PRISMA_CELL_SOLID)
+			continue;
+		// Walls give some of it back, a little in their colour, and lamps set in
+		// them theirs
+		vec3 c = wall.rgb * wall.rgb;
+		float most = mostOf(c);
+		sum += old * (0.74 + 0.16 * most) * mix(vec3(1.0), c / max(most, 1e-3), 0.18);
+		vec4 lamp = texelFetch(worldLightTex, at, 0);
+		if (lamp.a > 0.03)
+			sum += emitted(lamp) * through;
+	}
+	vec3 light = sum * (KEPT / 6.0);
+	if (kind != PRISMA_CELL_EMPTY)
+		light += emitted(texelFetch(worldLightTex, texel, 0));
+	light = max(mix(old, light, OVER), 0.0);
+	imageStore(prismaImage, texel, vec4(light * step(1e-4, light), 1.0));
+}
